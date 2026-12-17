@@ -2,1461 +2,1822 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>《TFA: 침수지역》 1장: 불안의 시작 — 2D 맵 탐방</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>《TFA: 침수지역》 1장: 불안의 시작 — 레벨 패스 2D 플레이</title>
 <style>
-  :root {
-    --bg: #0b1114;
-    --elev: #141c20;
-    --fill: #1d272c;
-    --fill-primary: #e6eeee;
-    --on-primary: #0b1114;
-    --text: #e8eeee;
-    --text2: #a7b5b6;
-    --text3: #738486;
-    --border: rgba(255,255,255,0.12);
-    --border-strong: rgba(255,255,255,0.28);
-    --accent: #ffd48a;
-    --fam: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", Roboto, sans-serif;
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    background: #0a0e14;
+    color: #e6eef8;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    overflow-x: hidden;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
-  body { font-family: var(--fam); -webkit-text-size-adjust: 100%; }
-  .shell { max-width: 880px; margin: 0 auto; padding: 20px 14px 40px; }
-  .kicker { font-size: 12px; color: var(--text3); }
-  h1 { margin: 2px 0 0; font-size: 22px; line-height: 1.35; font-weight: 600; }
-  .head { margin-bottom: 12px; }
-  .bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
-    background: var(--elev); margin-bottom: 10px;
+  .shell {
+    width: 100%;
+    max-width: 1020px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-  .bar .info { flex: 1 1 300px; min-width: 0; }
-  .lbl { font-size: 12px; color: var(--text2); margin-bottom: 2px; }
-  .obj { font-size: 15px; font-weight: 600; line-height: 1.4; }
-  .inv { font-size: 13px; color: var(--text2); margin-top: 4px; }
-  .mini { flex: 0 0 auto; max-width: 100%; height: auto; }
-  .mini .link { stroke: var(--border-strong); stroke-width: 1.5; }
-  .mini rect { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
-  .mini text { font-size: 11px; font-family: var(--fam); fill: var(--text2); text-anchor: middle; }
-  .mini g.cur rect { fill: var(--text); }
-  .mini g.cur text { fill: var(--bg); }
-  .mini g.tgt rect { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 2; }
-  .mini g.tgt text { fill: var(--accent); }
-  .stage { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); outline: none; background: #0b1114; }
-  .stage:focus-visible { box-shadow: 0 0 0 2px rgba(255,212,138,0.5); }
-  canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; }
-  .dialog {
-    position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 12px 14px;
-    border-radius: 8px; border: 1px solid var(--border); background: rgba(20,28,32,0.96);
-    color: var(--text); cursor: pointer;
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #111923;
+    border: 1px solid #223042;
+    border-radius: 10px;
+    padding: 8px 12px;
   }
-  .dialog .who { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
-  .dialog .txt { font-size: 14px; line-height: 1.6; }
-  .dialog .txt.narr { font-style: italic; }
-  .dialog .hint { font-size: 11px; color: var(--text3); margin-top: 6px; text-align: right; }
-  .clear {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    padding: 16px; background: var(--bg); overflow: auto;
+  .title-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .stage-name { font-size: 15px; font-weight: 700; color: #f0f6fc; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    letter-spacing: 0.02em;
   }
-  .clear .inner { max-width: 520px; text-align: center; }
-  .clear .tag { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
-  .clear .ttl { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
-  .clear p { font-size: 14px; line-height: 1.65; color: var(--text2); margin: 0 0 12px; }
-  .clear p.next { font-size: 13px; margin-bottom: 16px; }
-  .restart {
-    padding: 11px 20px; border-radius: 8px; border: none; background: var(--fill-primary);
-    color: var(--on-primary); font-family: var(--fam); font-size: 14px; font-weight: 600; cursor: pointer;
+  .badge.safe { background: #16382b; color: #5ce1a8; border: 1px solid #235c45; }
+  .badge.combat { background: #3f181c; color: #ff7b86; border: 1px solid #752a32; }
+  .badge.item { background: #1d2c40; color: #7cc4ff; border: 1px solid #2f4b6e; }
+  .hud-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hp-wrap { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+  .heart { font-size: 16px; line-height: 1; transition: transform .15s; }
+  .heart.full { color: #ff5d6c; text-shadow: 0 0 8px rgba(255,93,108,0.45); }
+  .heart.empty { color: #364150; }
+  .stat-pill {
+    font-size: 11px; color: #a7b8cc; background: #182230;
+    border: 1px solid #27364a; border-radius: 6px; padding: 3px 7px;
   }
-  .hidden { display: none !important; }
-  .ctrls { display: flex; gap: 8px; margin-top: 10px; }
-  .ctrl {
-    flex: 1; min-width: 0; padding: 14px 8px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--fill); color: var(--text); font-family: var(--fam); font-size: 14px; font-weight: 500;
-    cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  .toggle-btn {
+    background: #1a2738; color: #cfe2f7; border: 1px solid #304763;
+    border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: background .15s, border-color .15s;
   }
-  .ctrl.primary { background: var(--fill-primary); color: var(--on-primary); }
-  .ctrl:active { filter: brightness(1.2); }
-  .help { font-size: 12px; color: var(--text3); margin-top: 10px; line-height: 1.6; }
-  @media (max-width: 520px) {
-    .shell { padding: 12px 8px 24px; }
-    h1 { font-size: 18px; }
-    .ctrl { font-size: 13px; padding: 12px 4px; }
-    .dialog { padding: 8px 10px; }
-    .dialog .txt { font-size: 12px; }
-    .clear p, .clear p.next { font-size: 12px; }
-    .clear .ttl { font-size: 16px; }
+  .toggle-btn:hover { background: #22344b; }
+  .toggle-btn.on { background: #254132; color: #7df2b8; border-color: #3d7a5b; }
+  .subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #0e151e;
+    border: 1px solid #1d2a3a;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .objective { color: #ffd97d; font-weight: 600; }
+  .minimap { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .mm-node {
+    font-size: 11px; padding: 2px 7px; border-radius: 5px;
+    background: #16202c; color: #7d90a6; border: 1px solid #243345;
+  }
+  .mm-node.cur { background: #214063; color: #ffffff; border-color: #4f9cff; font-weight: 700; }
+  .mm-node.tgt { border-color: #d9a441; color: #ffd97d; }
+  .mm-arrow { color: #46576b; font-size: 10px; }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #06090e;
+    border: 1px solid #26364a;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .dialog-box {
+    position: absolute;
+    left: 16px; right: 16px; bottom: 14px;
+    background: rgba(9, 14, 22, 0.93);
+    border: 1px solid #3c5675;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+    z-index: 10;
+  }
+  .dialog-box.show { display: flex; }
+  .dialog-head { display: flex; justify-content: space-between; align-items: center; }
+  .dialog-who { font-size: 13px; font-weight: 700; color: #7cc4ff; }
+  .dialog-idx { font-size: 11px; color: #7b8fa6; }
+  .dialog-text { font-size: 14px; line-height: 1.55; color: #eef4fb; }
+  .dialog-hint { font-size: 11px; color: #8da5bf; text-align: right; }
+  .clear-overlay {
+    position: absolute; inset: 0;
+    background: rgba(6, 10, 16, 0.92);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    z-index: 20;
+  }
+  .clear-overlay.show { display: flex; }
+  .clear-badge {
+    font-size: 12px; font-weight: 700; color: #7df2b8;
+    background: #133627; border: 1px solid #2b6e50;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .clear-title { font-size: 24px; font-weight: 800; color: #ffffff; }
+  .clear-desc { max-width: 560px; font-size: 13px; line-height: 1.65; color: #bfd0e3; }
+  .clear-next {
+    max-width: 560px; font-size: 12px; line-height: 1.6; color: #ffd97d;
+    background: #1c1a12; border: 1px solid #594b22; border-radius: 8px; padding: 10px 14px;
+  }
+  .clear-btn {
+    background: #2b6cb0; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 22px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .clear-btn:hover { background: #3680cf; }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #111923;
+    border: 1px solid #223042;
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .touch-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ctrl-btn {
+    background: #1a2534; color: #e2edf8; border: 1px solid #30455e;
+    border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .ctrl-btn:active, .ctrl-btn.active { background: #2c4e75; border-color: #63a4ff; }
+  .ctrl-btn.atk { background: #3b1c22; border-color: #7a3340; color: #ff9aa6; }
+  .ctrl-btn.act { background: #1a382c; border-color: #2f6e55; color: #7df2b8; }
+  .key-help { font-size: 11px; color: #8da1b8; line-height: 1.5; }
+  .key-help kbd {
+    background: #1a2433; border: 1px solid #304258; border-radius: 4px;
+    padding: 1px 5px; font-size: 10px; color: #d8e6f5; font-family: inherit;
   }
 </style>
 </head>
 <body>
-<div class="shell" lang="ko">
-  <div class="head">
-    <div class="kicker">TFA : 침수지역 · 물위의 소녀 · 원작 시나리오 기반</div>
-    <h1>Chapter 1 : 불안의 시작 — 2D 맵 탐방</h1>
+<div class="shell">
+  <div class="topbar">
+    <div class="title-group">
+      <span class="stage-name" id="uiStageName">리베라의 집</span>
+      <span class="badge safe" id="uiCombatBadge">비전투</span>
+      <span id="uiInv"></span>
+    </div>
+    <div class="hud-right">
+      <div class="hp-wrap" id="uiHp" title="체력 (Lv.1 기본 3)"></div>
+      <span class="stat-pill" id="uiStats">Lv.1 · 공격 2 · 방어 0</span>
+      <button class="toggle-btn" id="btnGuide" title="TFA_LV.pdf 원작 레벨 패스 루트 표시 (G)">레벨 패스 표시 [G]</button>
+    </div>
   </div>
 
-  <div class="bar">
-    <div class="info">
-      <div class="lbl">현재 목표</div>
-      <div class="obj" id="obj"></div>
-      <div class="inv" id="inv"></div>
-    </div>
-    <svg class="mini" width="240" height="50" viewBox="0 0 240 50" aria-label="미니맵">
-      <line class="link" x1="52" y1="24" x2="62" y2="24"></line>
-      <line class="link" x1="112" y1="24" x2="122" y2="24"></line>
-      <line class="link" x1="172" y1="20" x2="186" y2="12"></line>
-      <line class="link" x1="172" y1="28" x2="186" y2="38"></line>
-      <g data-zone="home"><rect x="2" y="14" width="50" height="20" rx="4"></rect><text x="27" y="28">집</text></g>
-      <g data-zone="alley"><rect x="62" y="14" width="50" height="20" rx="4"></rect><text x="87" y="28">골목</text></g>
-      <g data-zone="downtown"><rect x="122" y="14" width="50" height="20" rx="4"></rect><text x="147" y="28">도심</text></g>
-      <g data-zone="shop"><rect x="186" y="2" width="50" height="20" rx="4"></rect><text x="211" y="16">상점</text></g>
-      <g data-zone="diner"><rect x="186" y="28" width="50" height="20" rx="4"></rect><text x="211" y="42">식당</text></g>
-    </svg>
+  <div class="subbar">
+    <div class="objective" id="uiObj">목표: 간이침대를 확인하고 지하빌라로 나가자</div>
+    <div class="minimap" id="uiMinimap"></div>
   </div>
 
-  <div class="stage" id="stage" tabindex="0">
-    <canvas id="game"></canvas>
-    <div class="dialog hidden" id="dialog">
-      <div class="who hidden" id="who"></div>
-      <div class="txt" id="txt"></div>
-      <div class="hint" id="dhint"></div>
-    </div>
-    <div class="clear hidden" id="clear">
-      <div class="inner">
-        <div class="tag">Chapter 1 클리어</div>
-        <div class="ttl">불안의 시작</div>
-        <p>가족사진을 품에 안은 리베라는 도움을 청하러 메트로시티 도심으로 향한다.</p>
-        <p class="next">다음 이야기 · Chapter 2 「혼란의 도시」 — 음식점을 약탈하려는 부랑자로부터 스텔다를 돕고 피켈을 받는다.
-                엄마가 떠내려간 제1 하수도, 그리고 미들시티로 향하는 지하철 출구가 기다리고 있다.</p>
-        <button type="button" class="restart" id="restart">다시 탐방하기</button>
+  <div class="stage-wrap">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <div class="dialog-box" id="dialogBox">
+      <div class="dialog-head">
+        <span class="dialog-who" id="dialogWho"></span>
+        <span class="dialog-idx" id="dialogIdx"></span>
       </div>
+      <div class="dialog-text" id="dialogText"></div>
+      <div class="dialog-hint">[E] / [Enter] / [Space] / 클릭으로 계속</div>
+    </div>
+    <div class="clear-overlay" id="clearOverlay">
+      <div class="clear-badge">CHAPTER 1 CLEAR</div>
+      <div class="clear-title">1장 「불안의 시작」 클리어</div>
+      <div class="clear-desc">
+        갑작스러운 급류에 엄마가 휩쓸려 갔고, 리베라는 가족사진을 품에 안은 채 도움을 구하기 위해 다시 메트로시티 도심으로 향한다.<br>
+        (리베라의 집 → 지하빌라 → 메트로시티 골목 레벨 패스 및 1장 시나리오 전 구간 완료)
+      </div>
+      <div class="clear-next">
+        <strong>다음 장 예고 — 2장 「혼란의 도시」</strong><br>
+        도심에서 스텔다에게 등반용 피켈을 건네받은 리베라는 엄마가 떠내려간 「제 1 하수도」로 향한다.
+      </div>
+      <button class="clear-btn" id="btnRestart">처음부터 다시 플레이</button>
     </div>
   </div>
 
-  <div class="ctrls">
-    <button type="button" class="ctrl" id="btnLeft">← 왼쪽</button>
-    <button type="button" class="ctrl" id="btnRight">오른쪽 →</button>
-    <button type="button" class="ctrl" id="btnJump">점프</button>
-    <button type="button" class="ctrl primary" id="btnAct">조사 · 대화 (E)</button>
-  </div>
-
-  <div class="help">
-    키보드: A / D 또는 ← / → 이동 · Space / W / ↑ 점프 · E / Enter 조사·대화·대사 넘기기. 키가 반응하지 않으면 게임 화면을 한 번
-    클릭하세요. 문 앞에서 E를 누르면 다른 구역으로 이동하고, 골목 오른쪽 끝 계단은 도심으로 이어집니다.
+  <div class="controls-bar">
+    <div class="touch-group">
+      <button class="ctrl-btn" data-hold="left">◀ 이동</button>
+      <button class="ctrl-btn" data-hold="right">이동 ▶</button>
+      <button class="ctrl-btn" data-hold="up">▲ 밧줄/사다리</button>
+      <button class="ctrl-btn" data-hold="down">▼ 웅크리기</button>
+      <button class="ctrl-btn" data-tap="jump">점프</button>
+      <button class="ctrl-btn atk" data-tap="attack">공격 [X]</button>
+      <button class="ctrl-btn act" data-tap="interact">상호작용 [E]</button>
+    </div>
+    <div class="key-help">
+      <kbd>A</kbd>/<kbd>D</kbd> 이동 · <kbd>S</kbd> 웅크리기 · <kbd>Space</kbd> 점프 · <kbd>W</kbd>/<kbd>S</kbd> 밧줄/사다리/쇠사슬 · <kbd>X</kbd>/클릭 공격 · <kbd>E</kbd> 상호작용 · <kbd>G</kbd> 레벨 패스
+    </div>
   </div>
 </div>
+
 <script>
-"use strict";
-                                                               
-                                 
+(() => {
+  "use strict";
 
-                
-              
-               
- 
+  const CW = 960;
+  const CH = 540;
+  const T = 60; // 1M = 60px (16M x 9M camera per TFA_LV.pdf)
+  const GRAV = 1550;
+  const MOVE_SPD = 265;
+  const CROUCH_SPD = 140;
+  const CLIMB_SPD = 205;
+  const JUMP_VY = -615;
+  const PW = 30;
+  const PH_STAND = 86;
+  const PH_CROUCH = 44;
 
-                 
-             
-            
-                
- 
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
 
-                   
-               
-                
-                
-                   
-                                       
-                                        
- 
+  const uiStageName = document.getElementById("uiStageName");
+  const uiCombatBadge = document.getElementById("uiCombatBadge");
+  const uiInv = document.getElementById("uiInv");
+  const uiHp = document.getElementById("uiHp");
+  const uiObj = document.getElementById("uiObj");
+  const uiMinimap = document.getElementById("uiMinimap");
+  const dialogBox = document.getElementById("dialogBox");
+  const dialogWho = document.getElementById("dialogWho");
+  const dialogIdx = document.getElementById("dialogIdx");
+  const dialogText = document.getElementById("dialogText");
+  const clearOverlay = document.getElementById("clearOverlay");
+  const btnGuide = document.getElementById("btnGuide");
+  const btnRestart = document.getElementById("btnRestart");
 
-                
-               
-             
-             
-             
-               
-               
-                  
-               
-                  
-                 
-                        
-             
-                              
-                   
-                   
-                      
-               
-                
-                 
-                
-                    
-               
-                   
-               
-               
- 
-
-                
-                
-                 
-                
- 
-
-                   
-               
-               
-                  
-                    
-             
-             
-                   
- 
-
-                
-            
-            
-            
- 
-
-const W = 800;
-const H = 400;
-const GY = 330;
-
-const ZONES                          = {
-  home: { name: "지하빌라 B3-127 (리베라의 집)", short: "집", width: 900, outdoor: false },
-  alley: {
-    name: "메트로시티 골목",
-    short: "골목",
-    width: 1400,
-    outdoor: true,
-    right: { to: "downtown", spawn: 70 },
-  },
-  downtown: {
-    name: "메트로시티 도심",
-    short: "도심",
-    width: 1700,
-    outdoor: true,
-    left: { to: "alley", spawn: 1330 },
-  },
-  diner: { name: "스텔다의 식당", short: "식당", width: 820, outdoor: false },
-  shop: { name: "매턴더의 상점", short: "상점", width: 820, outdoor: false },
-};
-
-const ITEM_NAME                         = { planks: "나무판자", photo: "가족사진" };
-
-const OBJECTIVES           = [
-  "엄마에게 말을 걸자",
-  "골목을 지나 도심에 있는 스텔다 아줌마의 식당으로 가자",
-  "음식을 3번 테이블에 가져다주자",
-  "스텔다 아줌마에게 다시 말을 걸자",
-  "식당에서 나와 왼쪽, 매턴더 아저씨의 상점으로 가자",
-  "상점 안쪽에 쌓인 나무판자를 챙기자",
-  "나무판자를 들고 스텔다 아줌마의 식당으로 돌아가자",
-  "물에 잠기는 골목을 지나 집으로 서둘러 가자",
-  "부모님을 도와 짐 더미를 옮기자",
-  "아빠에게 나무판자를 건네자",
-  "엄마에게 말을 걸어 마지막 짐을 함께 옮기자",
-  "1장 클리어",
-];
-
-const TARGET           = ["home", "diner", "diner", "diner", "shop", "shop", "diner", "home", "home", "home", "home", "home"];
-
-function newGame()       {
-  return {
-    zone: "home",
-    px: 150,
-    py: 0,
-    vy: 0,
-    face: 1,
-    walk: 0,
-    moving: false,
-    step: 0,
-    items: [],
-    seen: [],
-    dialog: null,
-    di: 0,
-    onDone: null,
-    momGone: false,
-    dadGone: false,
-    dadLeaving: false,
-    dadX: 280,
-    leak: false,
-    fixed: false,
-    flood: 0,
-    homeWater: 0,
-    wave: 0,
-    cleared: false,
-    fade: 1,
-    time: 0,
+  const STAGE_ORDER = ["home", "villa", "alley", "downtown", "diner", "shop"];
+  const STAGE_SHORT = {
+    home: "리베라의 집",
+    villa: "지하빌라",
+    alley: "메트로시티 골목",
+    downtown: "도심부",
+    diner: "식당",
+    shop: "상점"
   };
-}
 
-function say(g      , lines        , onDone             )       {
-  g.dialog = lines;
-  g.di = 0;
-  g.onDone = onDone ?? null;
-}
+  const OBJECTIVES = [
+    "지하빌라로 나가 엄마 '테넌덴즈'에게 말을 걸자",
+    "지하빌라와 메트로시티 골목을 지나 도심의 '스텔다의 식당'으로 가자",
+    "스텔다의 식당에서 음식을 3번 테이블에 가져다주자",
+    "스텔다 아줌마에게 다시 말을 걸자",
+    "도심 왼쪽, 매턴더 아저씨의 상점으로 가자",
+    "상점 안쪽에 쌓인 나무판자를 챙기자",
+    "나무판자를 들고 스텔다의 식당으로 돌아가자",
+    "침수 중인 메트로시티 골목과 지하빌라를 지나 집으로 서둘러 돌아가자",
+    "집 안에서 부모님을 도와 짐 더미를 옮기자",
+    "천장에서 물이 샌다! 아빠에게 나무판자를 건네자",
+    "엄마에게 말을 걸어 마지막 짐을 함께 옮기자",
+    "1장 「불안의 시작」 클리어"
+  ];
 
-function advance(g      )       {
-  if (!g.dialog) return;
-  g.di += 1;
-  if (g.di >= g.dialog.length) {
-    const cb = g.onDone;
-    g.dialog = null;
-    g.di = 0;
-    g.onDone = null;
-    if (cb) cb();
-  }
-}
+  const TARGET_STAGE = [
+    "villa", "diner", "diner", "diner", "shop", "shop",
+    "diner", "home", "home", "home", "home", "home"
+  ];
 
-const R = "리베라";
-const N = "";
+  function rectT(x, y, w, h, oneWay) {
+    return { x: x * T, y: y * T, w: w * T, h: h * T, oneWay: !!oneWay };
+  }
 
-function enterZone(g      , z        , spawn        )       {
-  g.zone = z;
-  g.px = spawn;
-  g.py = 0;
-  g.vy = 0;
-  g.fade = 1;
-  if (z === "alley" && g.step >= 1 && g.step < 7 && !g.seen.includes("alleyIntro")) {
-    g.seen.push("alleyIntro");
-    say(g, [
-      { who: N, text: "낡고 녹슨 문을 열자 기분 나쁜 마찰음이 들리며 메트로시티의 골목이 보인다." },
-      { who: R, text: "오늘도 메트로시티 골목이네." },
-    ]);
-  }
-  if (z === "downtown" && g.step >= 1 && g.step < 7 && !g.seen.includes("dtIntro")) {
-    g.seen.push("dtIntro");
-    say(g, [
-      {
-        who: N,
-        text: "도심의 건물 곳곳에는 판자로 막거나 급하게 수리한 흔적들이 보이지만, 메트로 시티즌은 밝고 수더분하게 생활하고 있다.",
-      },
-    ]);
-  }
-  if (z === "alley" && g.step === 7 && !g.seen.includes("alleyFlood")) {
-    g.seen.push("alleyFlood");
-    say(g, [
-      { who: N, text: "골목은 이미 물에 잠겨 있었고, 침수가 진행 중이었다." },
-      { who: R, text: "이게 대체 뭐야? 여기가 어째서..." },
-    ]);
-  }
-  if (z === "home" && g.step === 7) {
-    g.step = 8;
-    g.homeWater = 10;
-    say(g, [
-      { who: N, text: "집 앞으로 돌아가자, 부모님이 급히 짐을 옮기고 있다. 물이 무릎 밑까지 차올라 있다." },
-      {
-        who: "아빠",
-        text: "리베라 어디 다치진 않았니? 아직 우리 집은 그렇게 물이 많이 잠기지 않았구나. 이리 와서 짐을 옮기는 걸 도와주겠니?",
-      },
-      { who: "엄마", text: "리베라 물살에 휘말리지 않게 조심히 와야 한다." },
-      { who: R, text: "네 엄마!" },
-    ]);
-  }
-}
-
-function inters(g      )          {
-  switch (g.zone) {
-    case "home": {
-      const a          = [{ id: "bed", x: 110, label: "간이침대" }];
-      if (g.step >= 8 && !g.dadGone && !g.dadLeaving) a.push({ id: "dad", x: g.dadX, label: "아빠" });
-      if (!g.momGone) a.push({ id: "mom", x: 400, label: "엄마" });
-      if (g.step >= 8 && g.step <= 10) a.push({ id: "boxes", x: 525, label: "짐 더미" });
-      a.push({ id: "bag", x: 655, label: "아빠의 작업대" });
-      a.push({ id: "homeDoor", x: 840, label: "밖으로 나가기" });
-      return a;
-    }
-    case "alley":
-      return [
-        { id: "villaDoor", x: 80, label: "B3-127 빌라" },
-        { id: "neon", x: 330, label: "네온사인" },
-        { id: "alleyWall", x: 560, label: "판자로 덧댄 벽" },
-        { id: "vagrant", x: 820, label: "잠든 부랑자" },
-        { id: "puddle", x: 1080, label: "빗물 웅덩이" },
-      ];
-    case "downtown":
-      return [
-        { id: "dtWall", x: 250, label: "판자벽" },
-        { id: "shopDoor", x: 520, label: "매턴더의 상점" },
-        { id: "res1", x: 820, label: "주민" },
-        { id: "dinerDoor", x: 1150, label: "스텔다의 식당" },
-        { id: "res2", x: 1450, label: "주민" },
-      ];
-    case "diner":
-      return [
-        { id: "dinerExit", x: 60, label: "도심으로 나가기" },
-        { id: "table3", x: 250, label: "3번 테이블" },
-        { id: "guest", x: 430, label: "손님" },
-        { id: "stelda", x: 650, label: "스텔다" },
-      ];
-    case "shop": {
-      const a          = [
-        { id: "shopExit", x: 60, label: "도심으로 나가기" },
-        { id: "shelves", x: 250, label: "물건 선반" },
-        { id: "matender", x: 450, label: "매턴더" },
-      ];
-      if (g.step <= 5) a.push({ id: "planks", x: 650, label: "나무판자 더미" });
-      return a;
-    }
-  }
-}
-
-function handle(g      , id        )       {
-  const flooding = g.step === 7;
-  switch (id) {
-    case "bed":
-      say(g, [
-        {
-          who: N,
-          text:
-            g.step === 0
-              ? "리베라의 간이침대. 조금만 더 자고 싶지만, 엄마가 부르신다."
-              : "리베라의 간이침대. 낡았지만 이 집에서 가장 아늑한 곳이다.",
-        },
-      ]);
-      return;
-    case "bag":
-      say(g, [
-        { who: N, text: "아빠가 하수도 정비 일을 나갈 때 메고 다니는 가방이 작업대 위에 놓여 있다." },
-        { who: N, text: "가방 입구로 둘둘 말린 하수도 도면이 삐져나와 있다. 메트로시티 아래를 거미줄처럼 잇는 하수도가 그려져 있다." },
-      ]);
-      return;
-    case "mom":
-      if (g.step === 0) {
-        say(
-          g,
-          [
-            { who: "엄마", text: "리베라 어서 일어나렴. 스텔다 아줌마 일손을 돕기로 하지 않았니?" },
-            { who: R, text: "네에.. 엄마" },
-            { who: N, text: "리베라는 간단하게 세수하고 옷을 갈아입는다." },
-          ],
-          () => {
-            g.step = 1;
-          },
-        );
-      } else if (g.step < 7) {
-        say(g, [{ who: "엄마", text: "스텔다 아줌마 너무 기다리시게 하지 말고. 조심히 다녀오렴." }]);
-      } else if (g.step === 8 || g.step === 9) {
-        say(g, [{ who: "엄마", text: "리베라, 물살 조심하고 짐부터 옮기자." }]);
-      } else if (g.step === 10) {
-        say(
-          g,
-          [
-            { who: N, text: "리베라와 엄마는 짐을 거의 다 옮겼다. 마지막 짐을 옮기는 동안에도 물은 계속 차오른다." },
-            { who: "엄마", text: "리베라 여기서부터는 엄마가 옮길게. 저기에 가서 기다리고 있으렴." },
-            { who: R, text: "네 엄마.. 빨리 와야 해요.." },
-            { who: N, text: "엄마가 가족사진이 담긴 짐을 리베라에게 건넨 그 순간, 천장의 틈이 갈라진다." },
-          ],
-          () => {
-            if (!g.items.includes("photo")) g.items.push("photo");
-            g.wave = 0.001;
-          },
-        );
-      }
-      return;
-    case "dad":
-      if (g.step === 8) {
-        say(g, [{ who: "아빠", text: "리베라, 저기 짐 더미부터 같이 건져 내자." }]);
-      } else if (g.step === 9) {
-        say(
-          g,
-          [
-            { who: R, text: "아빠 이 판자로 막아주세요. 얼른요!!" },
-            { who: N, text: "아버지는 짐 위에 있던 공구를 들고 가구 위로 올라가 천장을 막는다." },
-            { who: N, text: "주변 상황을 살핀 아버지는 더 이상 이곳에 있으면 안 된다는 것을 깨닫는다." },
-            {
-              who: "아빠",
-              text: "여보, 리베라 일단은 중요한 짐만 옮겨 놓고 안전한 곳으로 가 있어. 내가 미들시티에 가서 도와 달라고 해 볼게.",
-            },
-            { who: "엄마", text: "알겠어요… 여보.. 조심히 갔다 와야 돼요." },
-          ],
-          () => {
-            g.items = g.items.filter((i        ) => i !== "planks");
-            g.fixed = true;
-            g.dadLeaving = true;
-            g.step = 10;
-          },
-        );
-      }
-      return;
-    case "boxes":
-      if (g.step === 8) {
-        say(
-          g,
-          [
-            { who: N, text: "리베라도 부모님과 함께 물에 젖은 짐을 건져 낸다." },
-            { who: N, text: "그러자 갑자기 천장에 금이 가더니 물이 줄줄 새어 나온다!" },
-          ],
-          () => {
-            g.leak = true;
-            g.step = 9;
-          },
-        );
-      } else if (g.step === 9) {
-        say(g, [{ who: R, text: "천장에서 물이 새! 매턴더 아저씨한테 받은 나무판자를 아빠에게 드려야 해." }]);
-      } else {
-        say(g, [{ who: R, text: "남은 짐은 엄마가 옮기고 계셔. 엄마에게 가 보자." }]);
-      }
-      return;
-    case "homeDoor":
-      if (g.step === 0) {
-        say(g, [{ who: R, text: "엄마가 부르시는 것 같은데... 인사하고 나가야지." }]);
-      } else if (g.step >= 8 && g.step < 11) {
-        say(g, [{ who: R, text: "지금은 부모님을 도와야 해!" }]);
-      } else {
-        enterZone(g, "alley", 130);
-      }
-      return;
-    case "villaDoor":
-      enterZone(g, "home", 790);
-      return;
-    case "neon":
-      say(g, [{ who: N, text: "수명이 다해 깜박거리지만, 여전히 화려한 네온사인." }]);
-      return;
-    case "alleyWall":
-      say(g, [
-        {
-          who: N,
-          text: flooding
-            ? "판자로 덧댄 벽 틈으로 물이 쏟아져 들어온다. 건물 일부가 물살에 무너지고 있다."
-            : "판자로 덧댄 벽. 판자 틈새로 검게 물기가 배어 나온다.",
-        },
-      ]);
-      return;
-    case "vagrant":
-      say(g, [
-        {
-          who: N,
-          text: flooding
-            ? "구석에서 자던 부랑자들이 허겁지겁 물을 피해 계단 쪽으로 달아나고 있다."
-            : "갈 곳이 없는 부랑자들이 구석에서 잠들어 있다. 리베라는 괜히 발소리를 죽인다.",
-        },
-      ]);
-      return;
-    case "puddle":
-      say(g, [
-        {
-          who: N,
-          text: flooding ? "웅덩이가 아니다. 골목 전체가 물에 잠기고 있다!" : "빗물 웅덩이. 오늘따라 물이 잘 빠지지 않는다.",
-        },
-      ]);
-      return;
-    case "dtWall":
-      say(g, [{ who: N, text: "판자로 막거나 급하게 수리한 흔적. 몇 겹이나 덧대어져 있다." }]);
-      return;
-    case "res1":
-      say(g, [
-        {
-          who: "주민",
-          text: flooding ? "골목 쪽에 물이 찼대! 다들 난리야!" : "요즘 물이 좀 새긴 하지. 그래도 뭐, 늘 있던 일이야.",
-        },
-      ]);
-      return;
-    case "res2":
-      say(g, [
-        {
-          who: "주민",
-          text: flooding ? "아래층은 벌써 잠겼다던데... 미들시티로 올라가야 하나?" : "스텔다네 식당은 오늘도 손님이 많네.",
-        },
-      ]);
-      return;
-    case "shopDoor":
-      if (flooding) say(g, [{ who: R, text: "지금은 집으로 가야 해!" }]);
-      else enterZone(g, "shop", 130);
-      return;
-    case "dinerDoor":
-      if (flooding) say(g, [{ who: R, text: "지금은 집으로 가야 해!" }]);
-      else enterZone(g, "diner", 130);
-      return;
-    case "dinerExit":
-      enterZone(g, "downtown", 1150);
-      return;
-    case "shopExit":
-      enterZone(g, "downtown", 520);
-      return;
-    case "stelda":
-      if (g.step <= 1) {
-        say(
-          g,
-          [
-            { who: N, text: "식사하는 메트로 시티즌들 너머, 주방에서 스텔다가 분주하게 움직이고 있다." },
-            { who: "스텔다", text: "이제 왔니 리베라? 기다리고 있었다. 일단 이것 좀 3번 테이블에 가져다주겠니?" },
-            { who: R, text: "오늘 많이 바빴어요?" },
-          ],
-          () => {
-            g.step = 2;
-          },
-        );
-      } else if (g.step === 2) {
-        say(g, [{ who: "스텔다", text: "3번 테이블 손님이 기다리신다!" }]);
-      } else if (g.step === 3) {
-        say(
-          g,
-          [
-            { who: "스텔다", text: "어휴 그래도 네가 오니까 이제 좀 괜찮아진 것 같은데?" },
-            {
-              who: "스텔다",
-              text: "맞다 아까 건물벽에서 물이 또 새는 거야. 왼쪽으로 쭉 나가면 있는 우리 남편 가게 있지? 거기 가서 나무판자 같은 거라도 좀 가져와 줄래?",
-            },
-            { who: R, text: "네 알겠어요. 금방 갔다 올게요." },
-          ],
-          () => {
-            g.step = 4;
-          },
-        );
-      } else if (g.step === 4 || g.step === 5) {
-        say(g, [{ who: "스텔다", text: "가게는 식당에서 나가서 왼쪽이야. 부탁한다, 리베라." }]);
-      } else if (g.step === 6) {
-        say(
-          g,
-          [
-            { who: N, text: "음식점에 도착하자, 스텔다가 놀라고 다급한 모습으로 달려온다." },
-            {
-              who: "스텔다",
-              text: "리베라! 지금 메트로시티 골목이 물에 잠기고 있다고 한단다. 어서 가봐. 부모님이 아직 집에 계시지 않니?",
-            },
-          ],
-          () => {
-            g.step = 7;
-          },
-        );
-      } else {
-        say(g, [{ who: "스텔다", text: "어서 가 보렴, 리베라!" }]);
-      }
-      return;
-    case "table3":
-      if (g.step === 2) {
-        say(
-          g,
-          [
-            { who: N, text: "리베라는 앞치마를 매고 능숙하게 그릇을 3번 테이블에 내려놓는다." },
-            { who: "손님", text: "고마워 리베라. 오늘도 스텔다네 국물은 끝내주는구나." },
-          ],
-          () => {
-            g.step = 3;
-          },
-        );
-      } else {
-        say(g, [{ who: N, text: "3번 테이블. 오늘도 손님으로 가득하다." }]);
-      }
-      return;
-    case "guest":
-      say(g, [{ who: "손님", text: "요새 비가 그칠 생각을 안 하네. 벽에서 물 새는 집이 한둘이 아니래." }]);
-      return;
-    case "matender":
-      if (g.step < 4) {
-        say(g, [{ who: "매턴더", text: "어 리베라 아니냐? 스텔다 일 도와주러 가는 길이지?" }]);
-      } else if (g.step === 4) {
-        say(
-          g,
-          [
-            { who: "매턴더", text: "어 리베라 아니냐? 무슨 일로 왔니?" },
-            { who: R, text: "스텔다 아줌마가 나무판자 좀 가져 오래요. 또 물이 새고 있나 봐요." },
-            {
-              who: "매턴더",
-              text: "아이고 또 물이 새니? 요새 사람들 사이에 우리 도시가 잠긴다는 헛소문도 돌던데, 이거 이러다 전부 물고기 밥 되는 거 아닌지 몰라~",
-            },
-            { who: "매턴더", text: "아 맞다 판자 좀 달라고 했지? 저 안쪽에 쌓아 둔 거 하나 가져가렴." },
-          ],
-          () => {
-            g.step = 5;
-          },
-        );
-      } else if (g.step === 5) {
-        say(g, [{ who: "매턴더", text: "판자는 저기 안쪽에 쌓아 뒀단다." }]);
-      } else {
-        say(g, [{ who: "매턴더", text: "조심히 들고 가거라." }]);
-      }
-      return;
-    case "planks":
-      if (g.step === 5) {
-        say(g, [{ who: N, text: "나무판자를 챙겼다." }], () => {
-          if (!g.items.includes("planks")) g.items.push("planks");
-          g.step = 6;
-        });
-      } else {
-        say(g, [{ who: N, text: "매턴더 아저씨가 쌓아 둔 나무판자 더미." }]);
-      }
-      return;
-    case "shelves":
-      say(g, [{ who: N, text: "방수포, 공구, 통조림이 빼곡하다. 요즘 방수포가 제일 잘 팔린다고 한다." }]);
-      return;
-  }
-}
-
-function nearest(g      )               {
-  let best               = null;
-  let bd = 48;
-  inters(g).forEach((it       ) => {
-    const d = Math.abs(it.x - g.px);
-    if (d < bd) {
-      bd = d;
-      best = it;
-    }
-  });
-  return best;
-}
-
-function interact(g      )       {
-  if (g.cleared || g.wave > 0) return;
-  if (g.dialog) {
-    advance(g);
-    return;
-  }
-  const it = nearest(g);
-  if (it) handle(g, it.id);
-}
-
-function update(g      , k      , dt        )       {
-  g.time += dt;
-  if (g.fade > 0) g.fade = Math.max(0, g.fade - dt * 2.5);
-  if (g.step >= 7) g.flood = Math.min(1, g.flood + dt * 0.06);
-  if (g.step >= 8 && g.wave === 0 && !g.momGone) {
-    const target = g.leak && !g.fixed ? 34 : 24;
-    g.homeWater += (target - g.homeWater) * Math.min(1, dt * 0.8);
-  }
-  if (g.dadLeaving) {
-    g.dadX += 110 * dt;
-    if (g.dadX >= 835) {
-      g.dadLeaving = false;
-      g.dadGone = true;
-    }
-  }
-  if (g.wave > 0) {
-    g.wave += dt;
-    g.homeWater = Math.min(150, g.homeWater + dt * 140);
-    if (g.wave > 1.1) g.momGone = true;
-    if (g.wave > 2.4) {
-      g.wave = 0;
-      g.homeWater = 60;
-      say(
-        g,
-        [
-          { who: N, text: "천장을 막고 있던 나무판자와 물이 쏟아지며, 엄마가 급류에 휩쓸려 간다." },
-          { who: R, text: "엄마!!!" },
-          { who: N, text: "엄마를 구하러 가기에는 이미 어느 정도 멀어졌다. 리베라는 절망에 빠진다." },
-          {
-            who: N,
-            text: "그러나 리베라는 다시 힘을 내어, 도움을 요청하기 위해 모든 짐을 내버려 둔 채 메트로시티 도심으로 향한다.",
-          },
+  function buildStages() {
+    return {
+      home: {
+        id: "home",
+        name: "STAGE_리베라의 집 (B3-127)",
+        combat: false,
+        w: 22 * T,
+        h: 13 * T,
+        outdoor: false,
+        bgTop: "#151a22",
+        bgBot: "#1e242e",
+        solids: [
+          rectT(0, 10, 22, 3, false),
+          rectT(0, 0, 22, 4, false),
+          rectT(0, 4, 4, 6, false),
+          rectT(18, 4, 4, 6, false)
         ],
-        () => {
-          g.step = 11;
-          g.cleared = true;
+        climbables: [],
+        portals: [
+          { id: "toVilla", x: 17.0 * T, y: 10 * T, label: "지하빌라로 나가기", to: "villa", spawn: "fromHome" }
+        ],
+        spawns: {
+          start: { x: 8.8 * T, y: 10 * T },
+          fromVilla: { x: 16.0 * T, y: 10 * T },
+          bed: { x: 6.4 * T, y: 10 * T }
         },
-      );
+        guide: [
+          { color: "#e53e3e", pts: [[8.8, 9.2], [6.4, 9.2]], label: "1→2 간이침대" },
+          { color: "#e53e3e", pts: [[8.8, 9.2], [17.0, 9.2]], label: "3 지하빌라" }
+        ]
+      },
+
+      villa: {
+        id: "villa",
+        name: "STAGE_지하빌라 (비전투지역)",
+        combat: false,
+        w: 62 * T,
+        h: 28 * T,
+        outdoor: false,
+        bgTop: "#101620",
+        bgBot: "#192230",
+        solids: [
+          rectT(0, 24, 62, 4, false),
+          rectT(0, 0, 62, 7, false),
+          rectT(0, 7, 9, 17, false),
+          rectT(55, 7, 7, 17, false),
+          rectT(43.5, 12, 11.5, 10, false),
+          rectT(15, 21, 8.5, 0.5, true),
+          rectT(30, 23, 4.2, 0.45, true),
+          rectT(34.5, 22, 4.2, 0.45, true),
+          rectT(37.5, 18, 3.8, 0.45, true),
+          rectT(40.8, 16.8, 3.0, 0.45, true),
+          rectT(33, 17.3, 4.0, 0.45, true),
+          rectT(28, 16, 4.8, 0.5, true),
+          rectT(15.5, 12.8, 12.8, 0.6, true),
+          rectT(9, 11.5, 6.8, 0.8, false)
+        ],
+        climbables: [
+          { id: "rope_dad", kind: "rope", label: "임시밧줄", x: 23.0 * T, topY: 20.8 * T, botY: 24.0 * T },
+          { id: "rope_mid", kind: "rope", label: "임시밧줄", x: 38.0 * T, topY: 17.8 * T, botY: 22.0 * T },
+          { id: "rope_top", kind: "rope", label: "임시밧줄", x: 43.3 * T, topY: 11.8 * T, botY: 16.8 * T },
+          { id: "rope_sec", kind: "rope", label: "임시밧줄", x: 28.0 * T, topY: 12.6 * T, botY: 16.0 * T }
+        ],
+        portals: [
+          { id: "toHome", x: 10.2 * T, y: 24 * T, label: "리베라의 집", to: "home", spawn: "fromVilla" },
+          { id: "toAlley", x: 53.6 * T, y: 12 * T, label: "메트로시티 골목", to: "alley", spawn: "fromVilla" },
+          { id: "toSewer1", x: 53.6 * T, y: 24 * T, label: "제 1 하수도", to: null, notice: "제 1 하수도 — 2장 「혼란의 도시」에서 개방되는 구역입니다." },
+          { id: "toSecret", x: 10.2 * T, y: 11.5 * T, label: "비밀 하수구 통로", to: null, requiresSecret: true, notice: "비밀 하수구 통로 — 오물처리장으로 이어지는 이후 챕터 비밀 루트입니다." }
+        ],
+        spawns: {
+          fromHome: { x: 11.0 * T, y: 24 * T },
+          fromAlley: { x: 52.0 * T, y: 12 * T }
+        },
+        guide: [
+          { color: "#e53e3e", pts: [[11, 23.3], [14.5, 23.3], [30, 23.3], [32, 22.3], [36, 21.3], [38, 17.5], [42, 16.2], [43.3, 11.4], [53.6, 11.4]], label: "메인(빨강): 골목" },
+          { color: "#3b82f6", pts: [[23, 23.5], [23, 20.5], [17.5, 20.5]], label: "분기(남색): 아빠" },
+          { color: "#f97316", pts: [[38, 23.3], [44.8, 23.6], [53.6, 23.3]], label: "분기(주황): 제1하수도(웅크림)" },
+          { color: "#22c55e", pts: [[37.5, 17.3], [34.5, 16.6], [30, 15.3], [28, 12.2], [18, 12.2], [12.3, 10.8], [10.2, 10.8]], label: "분기(초록): 비밀통로" }
+        ]
+      },
+
+      alley: {
+        id: "alley",
+        name: "STAGE_메트로시티 골목 (전투지역)",
+        combat: true,
+        w: 62 * T,
+        h: 22 * T,
+        outdoor: true,
+        bgTop: "#0a111c",
+        bgBot: "#172334",
+        solids: [
+          rectT(0, 17, 62, 5, false),
+          rectT(0, 0, 62, 5, false),
+          rectT(0, 5, 9, 12, false),
+          rectT(55, 5, 7, 12, false),
+          rectT(19.5, 11.5, 5.8, 0.7, true),
+          rectT(15.2, 11.5, 2.6, 0.5, true),
+          rectT(9.0, 10.2, 6.4, 0.6, true),
+          rectT(9.0, 5.0, 8.0, 2.2, false),
+          rectT(35.0, 15.8, 1.8, 1.2, false),
+          rectT(36.8, 14.4, 1.8, 0.5, true),
+          rectT(35.6, 10.5, 11.5, 0.6, true),
+          rectT(41.0, 5.0, 7.0, 2.5, false)
+        ],
+        climbables: [
+          { id: "ladder_main", kind: "ladder", label: "고정된 사다리", x: 25.0 * T, topY: 11.3 * T, botY: 17.0 * T },
+          { id: "chain_elec", kind: "chain", label: "쇠사슬", x: 35.8 * T, topY: 10.3 * T, botY: 14.6 * T }
+        ],
+        portals: [
+          { id: "toVilla", x: 10.2 * T, y: 17 * T, label: "지하빌라", to: "villa", spawn: "fromAlley" },
+          { id: "toDowntown", x: 53.8 * T, y: 17 * T, label: "메트로시티 도심부", to: "downtown", spawn: "fromAlley" }
+        ],
+        spawns: {
+          fromVilla: { x: 11.2 * T, y: 17 * T },
+          fromDowntown: { x: 52.5 * T, y: 17 * T }
+        },
+        guide: [
+          { color: "#e53e3e", pts: [[11.2, 16.3], [15.8, 15.2], [21, 16.6], [25, 16.3], [25, 11.0], [21, 11.0], [18.5, 10.3], [15.8, 9.5], [13.2, 9.8], [10.6, 9.5]], label: "1~9(빨강): 수도 잠금" },
+          { color: "#f97316", pts: [[25.5, 16.3], [35.0, 16.3], [35.8, 15.2], [37.5, 13.8], [35.8, 13.8], [35.8, 10.0], [42.5, 10.1], [45.8, 10.0]], label: "1~7(주황): 전기 차단" },
+          { color: "#22c55e", pts: [[36.5, 16.3], [44.5, 16.3], [49, 16.3], [53.8, 16.3]], label: "1~4(초록): 도심부" }
+        ]
+      },
+
+      downtown: {
+        id: "downtown",
+        name: "메트로시티 도심부 (비전투지역)",
+        combat: false,
+        w: 30 * T,
+        h: 12 * T,
+        outdoor: true,
+        bgTop: "#111b2a",
+        bgBot: "#1c2b40",
+        solids: [
+          rectT(0, 9.5, 30, 2.5, false),
+          rectT(0, 0, 30, 1.5, false),
+          rectT(0, 1.5, 1, 8, false),
+          rectT(29, 1.5, 1, 8, false)
+        ],
+        climbables: [],
+        portals: [
+          { id: "toAlley", x: 2.0 * T, y: 9.5 * T, label: "메트로시티 골목", to: "alley", spawn: "fromDowntown" },
+          { id: "toShop", x: 10.5 * T, y: 9.5 * T, label: "매턴더의 상점", to: "shop", spawn: "fromDowntown" },
+          { id: "toDiner", x: 21.0 * T, y: 9.5 * T, label: "스텔다의 식당", to: "diner", spawn: "fromDowntown" }
+        ],
+        spawns: {
+          fromAlley: { x: 3.0 * T, y: 9.5 * T },
+          fromShop: { x: 10.5 * T, y: 9.5 * T },
+          fromDiner: { x: 21.0 * T, y: 9.5 * T }
+        },
+        guide: []
+      },
+
+      diner: {
+        id: "diner",
+        name: "스텔다의 식당 (비전투지역)",
+        combat: false,
+        w: 18 * T,
+        h: 11 * T,
+        outdoor: false,
+        bgTop: "#241914",
+        bgBot: "#33241c",
+        solids: [
+          rectT(0, 9, 18, 2, false),
+          rectT(0, 0, 18, 2, false),
+          rectT(0, 2, 1, 7, false),
+          rectT(17, 2, 1, 7, false)
+        ],
+        climbables: [],
+        portals: [
+          { id: "toDowntown", x: 2.0 * T, y: 9 * T, label: "도심부로 나가기", to: "downtown", spawn: "fromDiner" }
+        ],
+        spawns: {
+          fromDowntown: { x: 3.0 * T, y: 9 * T }
+        },
+        guide: []
+      },
+
+      shop: {
+        id: "shop",
+        name: "매턴더의 상점 (비전투지역)",
+        combat: false,
+        w: 18 * T,
+        h: 11 * T,
+        outdoor: false,
+        bgTop: "#191c22",
+        bgBot: "#272b33",
+        solids: [
+          rectT(0, 9, 18, 2, false),
+          rectT(0, 0, 18, 2, false),
+          rectT(0, 2, 1, 7, false),
+          rectT(17, 2, 1, 7, false)
+        ],
+        climbables: [],
+        portals: [
+          { id: "toDowntown", x: 2.0 * T, y: 9 * T, label: "도심부로 나가기", to: "downtown", spawn: "fromShop" }
+        ],
+        spawns: {
+          fromDowntown: { x: 3.0 * T, y: 9 * T }
+        },
+        guide: []
+      }
+    };
+  }
+
+  const STAGES = buildStages();
+
+  let G = null;
+  const keys = { left: false, right: false, up: false, down: false };
+  const rain = Array.from({ length: 90 }, () => ({
+    x: Math.random() * CW,
+    y: Math.random() * CH,
+    s: 360 + Math.random() * 240
+  }));
+
+  function createGame() {
+    return {
+      stage: "home",
+      px: STAGES.home.spawns.start.x,
+      py: STAGES.home.spawns.start.y,
+      vx: 0,
+      vy: 0,
+      face: 1,
+      onGround: true,
+      crouching: false,
+      climbing: null,
+      hp: 3,
+      maxHp: 3,
+      atk: 2,
+      def: 0,
+      invuln: 0,
+      atkTimer: 0,
+      atkCd: 0,
+      walkAnim: 0,
+      lastSpawn: { stage: "home", x: STAGES.home.spawns.start.x, y: STAGES.home.spawns.start.y },
+      step: 0,
+      items: [],
+      seen: {},
+      secretOpen: false,
+      valves: [false, false, false],
+      electricOff: false,
+      loosePlate: {
+        x: 17.8 * T, y: 11.5 * T, w: 1.7 * T, h: 0.35 * T,
+        state: "solid", timer: 0
+      },
+      rats: makeAlleyRats(),
+      momGone: false,
+      dadGone: false,
+      dadLeaving: false,
+      dadX: 11.2 * T,
+      leak: false,
+      fixed: false,
+      homeWater: 0,
+      wave: 0,
+      cleared: false,
+      dialog: null,
+      di: 0,
+      onDone: null,
+      toast: "",
+      toastTimer: 0,
+      fade: 1,
+      showGuide: false,
+      camX: 0,
+      camY: 0,
+      time: 0,
+      respawnCount: 0,
+      ratsKilled: 0
+    };
+  }
+
+  function makeAlleyRats() {
+    return [
+      { id: "rat1", x: 23.0 * T, y: 11.5 * T, minX: 20.0 * T, maxX: 24.5 * T, dir: -1, speed: 68, hp: 1, alive: true, hitFlash: 0 },
+      { id: "rat2", x: 21.0 * T, y: 11.5 * T, minX: 20.0 * T, maxX: 24.5 * T, dir: 1, speed: 62, hp: 1, alive: true, hitFlash: 0 },
+      { id: "rat3", x: 47.0 * T, y: 17.0 * T, minX: 45.6 * T, maxX: 52.5 * T, dir: 1, speed: 75, hp: 1, alive: true, hitFlash: 0 },
+      { id: "rat4", x: 49.5 * T, y: 17.0 * T, minX: 45.6 * T, maxX: 52.5 * T, dir: -1, speed: 70, hp: 1, alive: true, hitFlash: 0 },
+      { id: "rat5", x: 51.5 * T, y: 17.0 * T, minX: 45.6 * T, maxX: 52.5 * T, dir: -1, speed: 80, hp: 1, alive: true, hitFlash: 0 }
+    ];
+  }
+
+  function toast(msg, sec) {
+    G.toast = msg;
+    G.toastTimer = sec || 2.6;
+  }
+
+  function say(lines, onDone) {
+    G.dialog = lines;
+    G.di = 0;
+    G.onDone = onDone || null;
+    renderDialog();
+  }
+
+  function advanceDialog() {
+    if (!G.dialog) return;
+    G.di += 1;
+    if (G.di >= G.dialog.length) {
+      const cb = G.onDone;
+      G.dialog = null;
+      G.di = 0;
+      G.onDone = null;
+      renderDialog();
+      if (cb) cb();
+    } else {
+      renderDialog();
     }
   }
-  g.moving = false;
-  if (g.dialog || g.cleared || g.wave > 0) return;
-  const z = ZONES[g.zone];
-  const dir = (k.right ? 1 : 0) - (k.left ? 1 : 0);
-  let speed = 200;
-  if (g.zone === "alley" && g.step >= 7) speed = 140;
-  if (g.zone === "home" && g.step >= 8) speed = 150;
-  if (dir !== 0) {
-    g.face = dir;
-    g.px += dir * speed * dt;
-    g.moving = true;
-    g.walk += dt * 10;
-  }
-  if (k.jump && g.py === 0) g.vy = 420;
-  g.py += g.vy * dt;
-  g.vy -= 1250 * dt;
-  if (g.py <= 0) {
-    g.py = 0;
-    g.vy = 0;
-  }
-  if (g.px < 20) {
-    g.px = 20;
-    if (z.left && dir < 0) enterZone(g, z.left.to, z.left.spawn);
-  }
-  if (g.px > z.width - 20) {
-    g.px = z.width - 20;
-    if (z.right && dir > 0) enterZone(g, z.right.to, z.right.spawn);
-  }
-}
 
-                       
-               
-            
-            
-               
-               
-               
-               
-                 
-                 
- 
-
-const P_RIVERA              = { name: "리베라", h: 50, w: 16, body: "#2f9c94", legs: "#253038", skin: "#f0c9a6", hair: "#3b2a22", long: true };
-const P_MOM              = { name: "엄마", h: 58, w: 18, body: "#b5705e", legs: "#4a3a36", skin: "#efc6a2", hair: "#5a3b2c", long: true };
-const P_DAD              = { name: "아빠", h: 64, w: 20, body: "#4f6276", legs: "#2c333b", skin: "#e5b892", hair: "#2a2522" };
-const P_STELDA              = { name: "스텔다", h: 60, w: 26, body: "#9a4f34", legs: "#3e2b22", skin: "#eec19b", hair: "#7a4a2a", long: true, apron: "#e9dcc4" };
-const P_MAT              = { name: "매턴더", h: 62, w: 24, body: "#6d5c3d", legs: "#33302a", skin: "#e2b48c", hair: "#555049" };
-const P_RES1              = { name: "주민", h: 60, w: 18, body: "#55636b", legs: "#2c3236", skin: "#d9b08e", hair: "#1f1f1f" };
-const P_RES2              = { name: "주민", h: 56, w: 18, body: "#7b5f73", legs: "#30282e", skin: "#e8c0a0", hair: "#3c2a25", long: true };
-const P_GUEST              = { name: "손님", h: 58, w: 20, body: "#5b6b4f", legs: "#2b2f27", skin: "#ddb08a", hair: "#2a2420" };
-
-function drawPerson(ctx                          , x        , p             , lift        , walk        , moving         , face        , fam        )       {
-  const base = GY - lift;
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath();
-  ctx.ellipse(x, GY + 2, p.w * 0.7, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  const leg = p.h * 0.36;
-  const sw = moving ? Math.sin(walk) * 4 : 0;
-  const bob = moving ? -Math.abs(Math.sin(walk)) * 1.5 : 0;
-  ctx.fillStyle = p.legs;
-  ctx.fillRect(x - 6 + sw, base - leg, 5, leg);
-  ctx.fillRect(x + 1 - sw, base - leg, 5, leg);
-  const th = p.h * 0.42;
-  const ty = base - leg - th + bob;
-  ctx.fillStyle = p.body;
-  ctx.fillRect(x - p.w / 2, ty, p.w, th);
-  if (p.apron) {
-    ctx.fillStyle = p.apron;
-    ctx.fillRect(x - p.w / 2 + 4, ty + th * 0.35, p.w - 8, th * 0.65);
+  function renderDialog() {
+    if (!G.dialog) {
+      dialogBox.classList.remove("show");
+      return;
+    }
+    const line = G.dialog[G.di];
+    dialogWho.textContent = line.who || "내레이션";
+    dialogIdx.textContent = (G.di + 1) + " / " + G.dialog.length;
+    dialogText.textContent = line.text;
+    dialogBox.classList.add("show");
   }
-  const hr = p.h * 0.12;
-  const hy = ty - hr + 1;
-  ctx.fillStyle = p.skin;
-  ctx.beginPath();
-  ctx.arc(x, hy, hr, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = p.hair;
-  ctx.beginPath();
-  ctx.arc(x, hy - 1, hr + 1, Math.PI, 0);
-  ctx.fill();
-  if (p.long) ctx.fillRect(x - face * hr - (face > 0 ? 0 : -1) - 2, hy - 2, 4, hr * 2.2);
-  ctx.fillStyle = "#1b1b1b";
-  ctx.fillRect(x + face * hr * 0.45 - 1, hy - 1, 2, 2);
-  ctx.font = "600 12px " + fam;
-  ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(0,0,0,0.55)";
-  ctx.fillText(p.name, x + 1, hy - hr - 7);
-  ctx.fillStyle = "#eef4f3";
-  ctx.fillText(p.name, x, hy - hr - 8);
-}
 
-function drawWater(ctx                          , level        , t        , x0        , x1        )       {
-  if (level <= 0) return;
-  const top = GY + 6 - level;
-  ctx.beginPath();
-  ctx.moveTo(x0, H);
-  for (let x = x0; x <= x1; x += 12) {
-    ctx.lineTo(x, top + Math.sin(x * 0.03 + t * 2.4) * 3 + Math.sin(x * 0.011 - t * 1.3) * 2);
-  }
-  ctx.lineTo(x1, H);
-  ctx.closePath();
-  ctx.fillStyle = "rgba(38,104,118,0.62)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(170,225,230,0.55)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (let x = x0; x <= x1; x += 12) {
-    const y = top + Math.sin(x * 0.03 + t * 2.4) * 3 + Math.sin(x * 0.011 - t * 1.3) * 2;
-    if (x === x0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-}
+  function enterStage(stageId, spawnKey) {
+    const st = STAGES[stageId];
+    const sp = st.spawns[spawnKey] || Object.values(st.spawns)[0];
+    G.stage = stageId;
+    G.px = sp.x;
+    G.py = sp.y;
+    G.vx = 0;
+    G.vy = 0;
+    G.climbing = null;
+    G.crouching = false;
+    G.fade = 1;
+    G.lastSpawn = { stage: stageId, x: sp.x, y: sp.y };
 
-function door(ctx                          , x        , w        , h        , color        , sign        , fam        , glow         )       {
-  if (glow) {
-    const gr = ctx.createRadialGradient(x, GY - h / 2, 10, x, GY - h / 2, h * 1.2);
-    gr.addColorStop(0, glow);
-    gr.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = gr;
-    ctx.fillRect(x - h * 1.2, GY - h * 1.7, h * 2.4, h * 2.4);
-  }
-  ctx.fillStyle = "#0e1214";
-  ctx.fillRect(x - w / 2 - 4, GY - h - 4, w + 8, h + 4);
-  ctx.fillStyle = color;
-  ctx.fillRect(x - w / 2, GY - h, w, h);
-  ctx.fillStyle = "#d9b45a";
-  ctx.beginPath();
-  ctx.arc(x + w / 2 - 7, GY - h / 2, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-  if (sign) {
-    ctx.font = "600 12px " + fam;
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#e9e2cf";
-    ctx.fillText(sign, x, GY - h - 10);
-  }
-}
+    if (stageId === "alley") {
+      G.electricOff = false;
+      G.loosePlate.state = "solid";
+      G.loosePlate.timer = 0;
+      if (G.step >= 1 && G.step < 7 && !G.seen.alleyIntro) {
+        G.seen.alleyIntro = true;
+        say([
+          { who: "", text: "낡고 녹슨 문을 열자 메트로시티 골목이 펼쳐진다. 끊어진 전기줄과 수압이 강한 수도, 쥐들이 길을 막고 있다." },
+          { who: "리베라", text: "오늘도 메트로시티 골목이네. 사다리와 쇠사슬을 잘 이용해야겠어." }
+        ]);
+      } else if (G.step === 7 && !G.seen.alleyFlood) {
+        G.seen.alleyFlood = true;
+        say([
+          { who: "", text: "골목은 이미 물에 잠겨 있었고, 침수가 빠르게 진행 중이었다." },
+          { who: "리베라", text: "이게 대체 뭐야? 여기가 어째서... 어서 집으로 돌아가야 해!" }
+        ]);
+      }
+    }
 
-function planksOn(ctx                          , x        , y        , w        , h        )       {
-  for (let i = 0; i < 4; i++) {
-    ctx.save();
-    ctx.translate(x + w / 2, y + (h / 4) * i + 8);
-    ctx.rotate((i % 2 === 0 ? -1 : 1) * 0.06);
-    ctx.fillStyle = i % 2 === 0 ? "#7a5a38" : "#6a4d30";
-    ctx.fillRect(-w / 2, -6, w, 12);
-    ctx.fillStyle = "#3a2a1a";
-    ctx.fillRect(-w / 2 + 4, -1, 3, 3);
-    ctx.fillRect(w / 2 - 7, -1, 3, 3);
-    ctx.restore();
-  }
-}
+    if (stageId === "downtown" && G.step >= 1 && G.step < 7 && !G.seen.dtIntro) {
+      G.seen.dtIntro = true;
+      say([
+        { who: "", text: "도심의 건물 곳곳에는 판자로 막거나 급하게 수리한 흔적들이 보이지만, 메트로 시티즌은 밝고 수더분하게 생활하고 있다." }
+      ]);
+    }
 
-function drawSkyline(ctx                          , cx        , width        , t        , warm         )       {
-  const sky = ctx.createLinearGradient(0, 0, 0, GY);
-  sky.addColorStop(0, warm ? "#151d24" : "#0b1316");
-  sky.addColorStop(1, warm ? "#243540" : "#1a2a30");
-  ctx.fillStyle = sky;
-  ctx.fillRect(cx, 0, W, GY);
-  const par = cx * 0.5;
-  for (let i = 0; i < 30; i++) {
-    const bx = i * 110 - (par % 110) + cx - 60 + ((i * 37) % 30);
-    const bh = 120 + ((i * 53) % 110);
-    ctx.fillStyle = warm ? "#1d2a33" : "#132026";
-    ctx.fillRect(bx, GY - bh, 90, bh);
-    for (let wy = GY - bh + 14; wy < GY - 30; wy += 22) {
-      for (let wx = bx + 10; wx < bx + 80; wx += 20) {
-        const on = (Math.floor(wx * 7 + wy * 3 + i) % 5) === 0;
-        if (on) {
-          ctx.fillStyle = (Math.floor(t * 0.5 + wx) % 9) === 0 ? "rgba(240,190,110,0.35)" : "rgba(240,190,110,0.6)";
-          ctx.fillRect(wx, wy, 8, 10);
+    if (stageId === "home" && G.step === 7) {
+      G.step = 8;
+      G.homeWater = 16;
+      say([
+        { who: "", text: "집으로 돌아오자 부모님이 급히 짐을 옮기고 있다. 물이 무릎 밑까지 차올라 있다." },
+        { who: "아빠", text: "리베라 어디 다치진 않았니? 아직 우리 집은 그렇게 물이 많이 잠기지 않았구나. 이리 와서 짐을 옮기는 걸 도와주겠니?" },
+        { who: "엄마", text: "리베라 물살에 휘말리지 않게 조심히 와야 한다." },
+        { who: "리베라", text: "네 엄마!" }
+      ]);
+    }
+
+    updateHUD();
+  }
+
+  function getTraps(stageId) {
+    if (stageId === "villa") {
+      return [
+        { id: "villa_wire", kind: "ceil_barb", label: "망가진 철조망(웅크림)", x: 44.5 * T, y: 22 * T, w: 0.9 * T, h: 2 * T - 56, dmg: 2, active: true }
+      ];
+    }
+    if (stageId === "alley") {
+      return [
+        { id: "elec_floor", kind: "floor_elec", label: "끊어진 전기줄(점프)", x: 15.0 * T, y: 17 * T - 18, w: 1.6 * T, h: 18, dmg: 2, active: true },
+        { id: "elec_ceil1", kind: "ceil_elec", label: "전기줄_천장(웅크림)", x: 20.8 * T, y: 12.2 * T, w: 0.55 * T, h: (17 - 12.2) * T - 56, dmg: 2, active: true },
+        { id: "water1", kind: "water_jet", label: "활성화된 수도_1", x: 28.5 * T, y: 12.2 * T, w: 0.95 * T, h: 4.8 * T, dmg: 10, active: !G.valves[0], blocking: !G.valves[0] },
+        { id: "water2", kind: "water_jet", label: "활성화된 수도_2", x: 30.5 * T, y: 12.2 * T, w: 0.95 * T, h: 4.8 * T, dmg: 10, active: !G.valves[1], blocking: !G.valves[1] },
+        { id: "water3", kind: "water_jet", label: "활성화된 수도_3", x: 32.5 * T, y: 12.2 * T, w: 0.95 * T, h: 4.8 * T, dmg: 10, active: !G.valves[2], blocking: !G.valves[2] },
+        { id: "barb_floor", kind: "floor_barb", label: "망가진 철조망(점프)", x: 14.2 * T, y: 10.2 * T - 20, w: 0.85 * T, h: 20, dmg: 2, active: true },
+        { id: "broken_bulb", kind: "ceil_bulb", label: "깨진 전구(웅크림)", x: 12.7 * T, y: 7.2 * T, w: 0.75 * T, h: (10.2 - 7.2) * T - 56, dmg: 2, active: true },
+        { id: "elec_puddle", kind: "elec_puddle", label: "전기 물웅덩이", x: 37.2 * T, y: 17 * T - 16, w: 5.2 * T, h: 16, dmg: 10, active: !G.electricOff },
+        { id: "elec_ceil2", kind: "ceil_elec", label: "전기줄_천장(웅크림)", x: 42.3 * T, y: 7.5 * T, w: 0.55 * T, h: (10.5 - 7.5) * T - 56, dmg: 2, active: true }
+      ];
+    }
+    return [];
+  }
+
+  function getInteractables(stageId) {
+    const st = STAGES[stageId];
+    const list = [];
+
+    for (const p of st.portals) {
+      if (p.requiresSecret && !G.secretOpen) continue;
+      list.push({ id: "portal:" + p.id, x: p.x, y: p.y, label: p.label, kind: "portal", portal: p });
+    }
+
+    if (stageId === "home") {
+      list.push({ id: "bed", x: 6.4 * T, y: 10 * T, label: "리베라의 간이침대 (저장/회복)", kind: "obj" });
+      list.push({ id: "worktable", x: 13.5 * T, y: 10 * T, label: "아빠의 작업대", kind: "obj" });
+      if (G.step >= 8 && !G.dadGone && !G.dadLeaving) {
+        list.push({ id: "dad_home", x: G.dadX, y: 10 * T, label: "아빠 블런더", kind: "npc" });
+      }
+      if (G.step >= 8 && !G.momGone) {
+        list.push({ id: "mom_home", x: 9.8 * T, y: 10 * T, label: "엄마 테넌덴즈", kind: "npc" });
+      }
+      if (G.step >= 8 && G.step <= 10) {
+        list.push({ id: "boxes", x: 12.2 * T, y: 10 * T, label: "짐 더미", kind: "obj" });
+      }
+    } else if (stageId === "villa") {
+      if (G.step < 7) {
+        list.push({ id: "mom_villa", x: 14.5 * T, y: 24 * T, label: "엄마 테넌덴즈", kind: "npc" });
+        list.push({ id: "dad_villa", x: 17.5 * T, y: 21 * T, label: "아빠 블런더", kind: "npc" });
+      }
+      list.push({
+        id: "secret_lever",
+        x: 12.4 * T,
+        y: 11.5 * T,
+        label: G.secretOpen ? "오래된 레버 (개방됨)" : "오래된 레버와 비밀문",
+        kind: "lever"
+      });
+    } else if (stageId === "alley") {
+      list.push({ id: "valve0", x: 9.8 * T, y: 10.2 * T, label: G.valves[0] ? "수도 잠금_1 (잠김)" : "수도 잠금 장치_1", kind: "valve", idx: 0 });
+      list.push({ id: "valve1", x: 10.8 * T, y: 10.2 * T, label: G.valves[1] ? "수도 잠금_2 (잠김)" : "수도 잠금 장치_2", kind: "valve", idx: 1 });
+      list.push({ id: "valve2", x: 11.8 * T, y: 10.2 * T, label: G.valves[2] ? "수도 잠금_3 (잠김)" : "수도 잠금 장치_3", kind: "valve", idx: 2 });
+      list.push({ id: "breaker_top", x: 45.8 * T, y: 10.5 * T, label: G.electricOff ? "전기 차단됨" : "전기 차단 버튼", kind: "breaker" });
+      list.push({ id: "breaker_bot", x: 44.5 * T, y: 17.0 * T, label: G.electricOff ? "전기 차단됨" : "전기 차단 버튼", kind: "breaker" });
+    } else if (stageId === "downtown") {
+      list.push({ id: "dt_wall", x: 5.5 * T, y: 9.5 * T, label: "판자벽", kind: "obj" });
+      list.push({ id: "res1", x: 15.2 * T, y: 9.5 * T, label: "주민", kind: "npc" });
+      list.push({ id: "res2", x: 25.5 * T, y: 9.5 * T, label: "주민", kind: "npc" });
+    } else if (stageId === "diner") {
+      list.push({ id: "table3", x: 5.5 * T, y: 9 * T, label: "3번 테이블", kind: "obj" });
+      list.push({ id: "guest", x: 9.2 * T, y: 9 * T, label: "손님", kind: "npc" });
+      list.push({ id: "stelda", x: 13.5 * T, y: 9 * T, label: "스텔다", kind: "npc" });
+    } else if (stageId === "shop") {
+      list.push({ id: "shelves", x: 5.5 * T, y: 9 * T, label: "물건 선반", kind: "obj" });
+      list.push({ id: "matender", x: 9.5 * T, y: 9 * T, label: "매턴더", kind: "npc" });
+      if (G.step <= 5) {
+        list.push({ id: "planks", x: 13.5 * T, y: 9 * T, label: "나무판자 더미", kind: "obj" });
+      }
+    }
+
+    return list;
+  }
+
+  function findNearestInteractable() {
+    const list = getInteractables(G.stage);
+    let best = null;
+    let bestD = 58;
+    for (const it of list) {
+      const dx = Math.abs(it.x - G.px);
+      const dy = Math.abs(it.y - G.py);
+      if (dy < 64 && dx < bestD) {
+        bestD = dx;
+        best = it;
+      }
+    }
+    return best;
+  }
+
+  function doInteract() {
+    if (G.cleared) return;
+    if (G.dialog) {
+      advanceDialog();
+      return;
+    }
+    const it = findNearestInteractable();
+    if (!it) return;
+
+    if (it.kind === "portal") {
+      const p = it.portal;
+      if (p.id === "toVilla" && G.step >= 8 && G.step < 11) {
+        say([{ who: "리베라", text: "지금은 부모님을 도와야 해!" }]);
+        return;
+      }
+      if ((p.id === "toShop" || p.id === "toDiner") && G.step === 7) {
+        say([{ who: "리베라", text: "지금은 집으로 서둘러 돌아가야 해!" }]);
+        return;
+      }
+      if (p.to) {
+        enterStage(p.to, p.spawn);
+      } else if (p.notice) {
+        say([{ who: "", text: p.notice }]);
+      }
+      return;
+    }
+
+    const flooding = G.step === 7;
+    switch (it.id) {
+      case "bed": {
+        G.lastSpawn = { stage: "home", x: STAGES.home.spawns.bed.x, y: STAGES.home.spawns.bed.y };
+        if (G.hp < G.maxHp) {
+          G.hp = G.maxHp;
+          toast("리베라의 간이침대: 게임 저장 · 체력 회복 완료!");
+        } else {
+          toast("리베라의 간이침대: 게임 저장 완료 (체력 최대)");
+        }
+        updateHUD();
+        break;
+      }
+      case "worktable":
+        say([
+          { who: "", text: "아빠가 하수도 정비 일을 나갈 때 메고 다니는 가방이 작업대 위에 놓여 있다." },
+          { who: "", text: "가방 입구로 둘둘 말린 하수도 도면이 삐져나와 있다. 메트로시티 아래를 거미줄처럼 잇는 하수도가 그려져 있다." }
+        ]);
+        break;
+      case "mom_villa":
+        if (G.step === 0) {
+          say([
+            { who: "엄마", text: "리베라 어서 일어나렴. 스텔다 아줌마 일손을 돕기로 하지 않았니?" },
+            { who: "리베라", text: "네에.. 엄마" },
+            { who: "", text: "임시밧줄을 타고 위로 올라가 메트로시티 골목을 지나 도심으로 향하자." }
+          ], () => { G.step = 1; updateHUD(); });
+        } else {
+          say([{ who: "엄마", text: "스텔다 아줌마 너무 기다리시게 하지 말고. 골목에 쥐랑 끊어진 전기줄 조심히 다녀오렴." }]);
+        }
+        break;
+      case "dad_villa":
+        say([
+          { who: "아빠", text: "리베라, 위층까지 올라왔구나. 요즘 하수도 수압이 영 심상치 않아 정비 도면을 정리하고 있었단다." },
+          { who: "아빠", text: "도심에 가는 길이면 메트로시티 골목의 수도 잠금 장치와 전기 차단 버튼을 꼭 확인하거라." }
+        ]);
+        break;
+      case "secret_lever":
+        if (!G.secretOpen) {
+          G.secretOpen = true;
+          toast("오래된 레버 작동! 비밀 하수구 통로가 열렸습니다.");
+          say([{ who: "", text: "쓰레기 더미에 숨겨져 있던 오래된 레버를 당기자, 왼쪽 벽의 비밀문이 열렸다!" }]);
+        } else {
+          toast("비밀 하수구 통로 문이 이미 열려 있습니다.");
+        }
+        break;
+      case "valve0":
+      case "valve1":
+      case "valve2": {
+        const idx = it.idx;
+        if (!G.valves[idx]) {
+          G.valves[idx] = true;
+          const cnt = G.valves.filter(Boolean).length;
+          toast("수도 잠금 " + cnt + "/3 완료! 아래쪽 활성화된 수도_" + (idx + 1) + "이(가) 멈췄습니다.");
+        } else {
+          toast("수도 잠금 장치_" + (idx + 1) + "은(는) 이미 잠겨 있습니다.");
+        }
+        break;
+      }
+      case "breaker_top":
+      case "breaker_bot":
+        if (!G.electricOff) {
+          G.electricOff = true;
+          toast("전기 차단 버튼 작동! 물웅덩이의 전기가 차단되었습니다.");
+        } else {
+          toast("전기가 이미 차단되어 있습니다. (다른 스테이지에서 돌아오면 다시 켜집니다)");
+        }
+        break;
+      case "dt_wall":
+        say([{ who: "", text: "판자로 막거나 급하게 수리한 흔적. 몇 겹이나 덧대어져 있다." }]);
+        break;
+      case "res1":
+        say([{ who: "주민", text: flooding ? "골목 쪽에 물이 찼대! 다들 난리야!" : "요즘 물이 좀 새긴 하지. 그래도 뭐, 늘 있던 일이야." }]);
+        break;
+      case "res2":
+        say([{ who: "주민", text: flooding ? "아래층은 벌써 잠겼다던데... 미들시티로 올라가야 하나?" : "스텔다네 식당은 오늘도 손님이 많네." }]);
+        break;
+      case "stelda":
+        if (G.step <= 1) {
+          say([
+            { who: "", text: "식사하는 메트로 시티즌들 너머, 주방에서 스텔다가 분주하게 움직이고 있다." },
+            { who: "스텔다", text: "이제 왔니 리베라? 기다리고 있었다. 일단 이것 좀 3번 테이블에 가져다주겠니?" },
+            { who: "리베라", text: "오늘 많이 바빴어요?" }
+          ], () => { G.step = 2; updateHUD(); });
+        } else if (G.step === 2) {
+          say([{ who: "스텔다", text: "3번 테이블 손님이 기다리신다!" }]);
+        } else if (G.step === 3) {
+          say([
+            { who: "스텔다", text: "어휴 그래도 네가 오니까 이제 좀 괜찮아진 것 같은데?" },
+            { who: "스텔다", text: "맞다 아까 건물벽에서 물이 또 새는 거야. 왼쪽으로 쭉 나가면 있는 우리 남편 가게 있지? 거기 가서 나무판자 같은 거라도 좀 가져와 줄래?" },
+            { who: "리베라", text: "네 알겠어요. 금방 갔다 올게요." }
+          ], () => { G.step = 4; updateHUD(); });
+        } else if (G.step === 4 || G.step === 5) {
+          say([{ who: "스텔다", text: "가게는 식당에서 나가서 왼쪽이야. 부탁한다, 리베라." }]);
+        } else if (G.step === 6) {
+          say([
+            { who: "", text: "음식점에 도착하자, 스텔다가 놀라고 다급한 모습으로 달려온다." },
+            { who: "스텔다", text: "리베라! 지금 메트로시티 골목이 물에 잠기고 있다고 한단다. 어서 가봐. 부모님이 아직 집에 계시지 않니?" }
+          ], () => { G.step = 7; updateHUD(); });
+        } else {
+          say([{ who: "스텔다", text: "어서 가 보렴, 리베라!" }]);
+        }
+        break;
+      case "table3":
+        if (G.step === 2) {
+          say([
+            { who: "", text: "리베라는 앞치마를 매고 능숙하게 그릇을 3번 테이블에 내려놓는다." },
+            { who: "손님", text: "고마워 리베라. 오늘도 스텔다네 국물은 끝내주는구나." }
+          ], () => { G.step = 3; updateHUD(); });
+        } else {
+          say([{ who: "", text: "3번 테이블. 오늘도 손님으로 가득하다." }]);
+        }
+        break;
+      case "guest":
+        say([{ who: "손님", text: "요새 비가 그칠 생각을 안 하네. 벽에서 물 새는 집이 한둘이 아니래." }]);
+        break;
+      case "matender":
+        if (G.step < 4) {
+          say([{ who: "매턴더", text: "어 리베라 아니냐? 스텔다 일 도와주러 가는 길이지?" }]);
+        } else if (G.step === 4) {
+          say([
+            { who: "매턴더", text: "어 리베라 아니냐? 무슨 일로 왔니?" },
+            { who: "리베라", text: "스텔다 아줌마가 나무판자 좀 가져 오래요. 또 물이 새고 있나 봐요." },
+            { who: "매턴더", text: "아이고 또 물이 새니? 요새 사람들 사이에 우리 도시가 잠긴다는 헛소문도 돌던데, 이거 이러다 전부 물고기 밥 되는 거 아닌지 몰라~" },
+            { who: "매턴더", text: "아 맞다 판자 좀 달라고 했지? 저 안쪽에 쌓아 둔 거 하나 가져가렴." }
+          ], () => { G.step = 5; updateHUD(); });
+        } else if (G.step === 5) {
+          say([{ who: "매턴더", text: "판자는 저기 안쪽에 쌓아 뒀단다." }]);
+        } else {
+          say([{ who: "매턴더", text: "조심히 들고 가거라." }]);
+        }
+        break;
+      case "planks":
+        if (G.step === 5) {
+          say([{ who: "", text: "나무판자를 챙겼다." }], () => {
+            if (!G.items.includes("나무판자")) G.items.push("나무판자");
+            G.step = 6;
+            updateHUD();
+          });
+        } else {
+          say([{ who: "", text: "매턴더 아저씨가 쌓아 둔 나무판자 더미." }]);
+        }
+        break;
+      case "boxes":
+        if (G.step === 8) {
+          say([
+            { who: "", text: "리베라도 부모님과 함께 물에 젖은 짐을 건져 낸다." },
+            { who: "", text: "그러자 갑자기 천장에 금이 가더니 물이 줄줄 새어 나온다!" }
+          ], () => { G.leak = true; G.step = 9; updateHUD(); });
+        } else if (G.step === 9) {
+          say([{ who: "리베라", text: "천장에서 물이 새! 매턴더 아저씨한테 받은 나무판자를 아빠에게 드려야 해." }]);
+        } else {
+          say([{ who: "리베라", text: "남은 짐은 엄마가 옮기고 계셔. 엄마에게 가 보자." }]);
+        }
+        break;
+      case "dad_home":
+        if (G.step === 8) {
+          say([{ who: "아빠", text: "리베라, 저기 짐 더미부터 같이 건져 내자." }]);
+        } else if (G.step === 9) {
+          say([
+            { who: "리베라", text: "아빠 이 판자로 막아주세요. 얼른요!!" },
+            { who: "", text: "아버지는 짐 위에 있던 공구를 들고 가구 위로 올라가 천장을 막는다." },
+            { who: "", text: "주변 상황을 살핀 아버지는 더 이상 이곳에 있으면 안 된다는 사실을 깨닫는다." },
+            { who: "아빠", text: "여보, 리베라 일단은 중요한 짐만 옮겨 놓고 안전한 곳으로 가 있어. 내가 미들시티에 가서 도와 달라고 해 볼게." },
+            { who: "엄마", text: "알겠어요… 여보.. 조심히 갔다 와야 돼요." }
+          ], () => {
+            G.items = G.items.filter(x => x !== "나무판자");
+            G.fixed = true;
+            G.dadLeaving = true;
+            G.step = 10;
+            updateHUD();
+          });
+        }
+        break;
+      case "mom_home":
+        if (G.step === 8 || G.step === 9) {
+          say([{ who: "엄마", text: "리베라, 물살 조심하고 짐부터 옮기자." }]);
+        } else if (G.step === 10) {
+          say([
+            { who: "", text: "리베라와 엄마는 짐을 거의 다 옮겼다. 마지막 짐을 옮기는 동안에도 물은 계속 차오른다." },
+            { who: "엄마", text: "리베라 여기서부터는 엄마가 옮길게. 저기에 가서 기다리고 있으렴." },
+            { who: "리베라", text: "네 엄마.. 빨리 와야 해요.." },
+            { who: "", text: "엄마가 가족사진이 담긴 짐을 리베라에게 건넨 그 순간, 천장의 틈이 갈라진다." }
+          ], () => {
+            if (!G.items.includes("가족사진")) G.items.push("가족사진");
+            G.wave = 0.01;
+            updateHUD();
+          });
+        }
+        break;
+    }
+  }
+
+  function doJump() {
+    if (G.dialog || G.cleared) return;
+    if (G.climbing) {
+      G.climbing = null;
+      G.vy = JUMP_VY * 0.85;
+      G.onGround = false;
+      return;
+    }
+    if (G.onGround) {
+      G.vy = JUMP_VY;
+      G.onGround = false;
+      G.crouching = false;
+    }
+  }
+
+  function doAttack() {
+    if (G.dialog || G.cleared) return;
+    if (G.atkCd > 0) return;
+    G.atkTimer = 0.22;
+    G.atkCd = 0.32;
+    if (G.stage === "alley") {
+      const hitX1 = G.face > 0 ? G.px - 6 : G.px - 74;
+      const hitX2 = G.face > 0 ? G.px + 74 : G.px + 6;
+      const hitY1 = G.py - 84;
+      const hitY2 = G.py + 8;
+      for (const r of G.rats) {
+        if (!r.alive) continue;
+        if (r.x + 18 >= hitX1 && r.x - 18 <= hitX2 && r.y >= hitY1 && r.y - 26 <= hitY2) {
+          r.hp -= G.atk;
+          r.hitFlash = 0.2;
+          if (r.hp <= 0) {
+            r.alive = false;
+            G.ratsKilled += 1;
+            toast("쥐 처치! (공격력 2)");
+          }
         }
       }
     }
   }
-  void width;
-}
 
-function drawZone(ctx                          , g      , cx        , fam        )       {
-  const t = g.time;
-  const z = ZONES[g.zone];
-  if (g.zone === "home") {
-    const wall = ctx.createLinearGradient(0, 0, 0, GY);
-    wall.addColorStop(0, "#1c272b");
-    wall.addColorStop(1, "#2a3532");
-    ctx.fillStyle = wall;
-    ctx.fillRect(0, 0, z.width, GY);
-    for (let x = 0; x < z.width; x += 40) {
-      ctx.fillStyle = "rgba(255,255,255,0.025)";
-      ctx.fillRect(x, 50, 18, GY - 50);
-    }
-    ctx.fillStyle = "#11181b";
-    ctx.fillRect(0, 0, z.width, 46);
-    ctx.fillStyle = "#3a2f27";
-    ctx.fillRect(0, 44, z.width, 6);
-    ctx.fillStyle = "#0c1316";
-    ctx.fillRect(560, 70, 70, 34);
-    ctx.fillStyle = "rgba(120,170,180,0.25)";
-    ctx.fillRect(564, 74, 62, 26);
-    ctx.strokeStyle = "rgba(170,210,220,0.5)";
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 6; i++) {
-      const rx = 566 + ((i * 11 + t * 60) % 58);
-      const ry = 74 + ((i * 7 + t * 90) % 22);
-      ctx.beginPath();
-      ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 2, ry + 5);
-      ctx.stroke();
-    }
-    const lamp = ctx.createRadialGradient(300, 60, 4, 300, 120, 260);
-    lamp.addColorStop(0, "rgba(255,196,120,0.30)");
-    lamp.addColorStop(1, "rgba(255,196,120,0)");
-    ctx.fillStyle = lamp;
-    ctx.fillRect(0, 0, 700, GY);
-    ctx.fillStyle = "#e8c890";
-    ctx.fillRect(296, 50, 8, 10);
-    ctx.fillStyle = "#4a3b31";
-    ctx.fillRect(50, GY - 28, 130, 14);
-    ctx.fillStyle = "#8b9ba3";
-    ctx.fillRect(54, GY - 40, 122, 14);
-    ctx.fillStyle = "#c9d2d6";
-    ctx.fillRect(56, GY - 46, 30, 8);
-    ctx.fillStyle = "#4a3b31";
-    ctx.fillRect(50, GY - 14, 6, 14);
-    ctx.fillRect(174, GY - 14, 6, 14);
-    ctx.fillStyle = "#3d3129";
-    ctx.fillRect(605, GY - 50, 110, 8);
-    ctx.fillRect(612, GY - 42, 6, 42);
-    ctx.fillRect(702, GY - 42, 6, 42);
-    ctx.fillStyle = "#5c4a36";
-    ctx.fillRect(630, GY - 76, 44, 26);
-    ctx.fillStyle = "#d8d2bf";
-    ctx.fillRect(660, GY - 84, 26, 8);
-    if (g.step >= 8 && g.step <= 10) {
-      ctx.fillStyle = "#6b5640";
-      ctx.fillRect(495, GY - 30, 34, 30);
-      ctx.fillRect(530, GY - 22, 28, 22);
-      ctx.fillStyle = "#7e6649";
-      ctx.fillRect(505, GY - 52, 30, 22);
-    }
-    door(ctx, 840, 44, 96, "#3e4a4f", "B3-127", fam);
-    if (g.leak) {
-      ctx.strokeStyle = "#0a0e10";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(430, 50);
-      ctx.lineTo(445, 58);
-      ctx.lineTo(440, 66);
-      ctx.lineTo(460, 72);
-      ctx.stroke();
-      if (g.fixed && g.wave === 0) {
-        ctx.fillStyle = "#7a5a38";
-        ctx.fillRect(420, 48, 56, 10);
-        ctx.fillStyle = "#6a4d30";
-        ctx.fillRect(426, 56, 46, 8);
-      }
-      const pour = !g.fixed || g.wave > 0;
-      if (pour) {
-        const wdt = g.wave > 0 ? 40 + g.wave * 30 : 8;
-        ctx.fillStyle = "rgba(90,160,175,0.7)";
-        ctx.fillRect(448 - wdt / 2, 58, wdt, GY - 58);
-        ctx.fillStyle = "rgba(200,235,240,0.5)";
-        for (let i = 0; i < 4; i++) ctx.fillRect(448 - wdt / 2 + ((i * 9 + t * 200) % wdt), 58 + ((t * 300 + i * 50) % 200), 2, 14);
-      }
-    }
-    if (g.step >= 8) drawWater(ctx, g.homeWater, t, 0, z.width);
-    return;
-  }
-  if (g.zone === "alley" || g.zone === "downtown") {
-    drawSkyline(ctx, cx, z.width, t, g.zone === "downtown");
-    ctx.fillStyle = g.zone === "alley" ? "#1b2226" : "#262d31";
-    ctx.fillRect(0, GY, z.width, H - GY);
-    ctx.fillStyle = "rgba(255,255,255,0.04)";
-    for (let x = 0; x < z.width; x += 60) ctx.fillRect(x, GY + 4, 40, 2);
-  }
-  if (g.zone === "alley") {
-    ctx.fillStyle = "#222b2f";
-    ctx.fillRect(0, GY - 210, 220, 210);
-    for (let y = GY - 190; y < GY - 120; y += 34) {
-      for (let x = 20; x < 200; x += 46) {
-        ctx.fillStyle = "rgba(240,180,100,0.35)";
-        ctx.fillRect(x, y, 22, 18);
-      }
-    }
-    door(ctx, 80, 40, 80, "#46413a", "B3-127", fam);
-    ctx.fillStyle = "#20292d";
-    ctx.fillRect(240, GY - 180, 220, 180);
-    const flick = Math.sin(t * 13) > -0.6 && Math.sin(t * 2.7) > -0.85;
-    ctx.fillStyle = "#12181a";
-    ctx.fillRect(290, GY - 165, 84, 34);
-    if (flick) {
-      const ng = ctx.createRadialGradient(332, GY - 148, 4, 332, GY - 148, 120);
-      ng.addColorStop(0, "rgba(255,90,140,0.35)");
-      ng.addColorStop(1, "rgba(255,90,140,0)");
-      ctx.fillStyle = ng;
-      ctx.fillRect(210, GY - 270, 250, 260);
-    }
-    ctx.font = "700 18px " + fam;
-    ctx.textAlign = "center";
-    ctx.fillStyle = flick ? "#ff6fa0" : "#4a2a36";
-    ctx.fillText("24시 노래방", 332, GY - 142);
-    ctx.fillStyle = "#283034";
-    ctx.fillRect(480, GY - 200, 180, 200);
-    planksOn(ctx, 520, GY - 140, 80, 90);
-    ctx.fillStyle = "#1e2629";
-    ctx.fillRect(680, GY - 160, 260, 160);
-    ctx.fillStyle = "#3b3f3a";
-    ctx.fillRect(780, GY - 12, 90, 12);
-    ctx.fillStyle = "#4f5546";
-    ctx.beginPath();
-    ctx.ellipse(825, GY - 12, 42, 9, 0, Math.PI, 0);
-    ctx.fill();
-    ctx.fillStyle = "#d1a989";
-    ctx.beginPath();
-    ctx.arc(866, GY - 12, 6, 0, Math.PI * 2);
-    ctx.fill();
-    if (g.step < 7) {
-      ctx.font = "600 12px " + fam;
-      ctx.fillStyle = "rgba(220,230,230,0.6)";
-      const zz = Math.floor(t * 1.5) % 3;
-      ctx.fillText("z".repeat(zz + 1), 878, GY - 30 - zz * 4);
-    }
-    ctx.fillStyle = "#222a2e";
-    ctx.fillRect(960, GY - 190, 200, 190);
-    ctx.fillStyle = "rgba(60,110,125,0.55)";
-    ctx.beginPath();
-    ctx.ellipse(1080, GY + 14, 60, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(170,220,230,0.5)";
-    for (let i = 0; i < 3; i++) {
-      const r = ((t * 30 + i * 18) % 50) + 4;
-      ctx.beginPath();
-      ctx.ellipse(1070 + i * 12, GY + 14, r, r * 0.18, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    for (let i = 0; i < 8; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "#3a4246" : "#333b3f";
-      ctx.fillRect(1240 + i * 20, GY - (i + 1) * 16, 200, 16);
-    }
-    ctx.font = "600 12px " + fam;
-    ctx.fillStyle = "#e9e2cf";
-    ctx.textAlign = "center";
-    ctx.fillText("도심 방향 계단", 1330, GY - 150);
-    if (g.step >= 7) drawWater(ctx, 14 + g.flood * 34, t, 0, z.width);
-    return;
-  }
-  if (g.zone === "downtown") {
-    ctx.fillStyle = "#2a3439";
-    ctx.fillRect(150, GY - 200, 200, 200);
-    planksOn(ctx, 190, GY - 150, 120, 110);
-    ctx.fillStyle = "#33302a";
-    ctx.fillRect(400, GY - 220, 240, 220);
-    ctx.fillStyle = "#4a3f2c";
-    ctx.fillRect(420, GY - 190, 200, 30);
-    ctx.font = "700 15px " + fam;
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#e8d49a";
-    ctx.fillText("매턴더 상점", 520, GY - 170);
-    door(ctx, 520, 46, 90, "#5a4a32", "", fam, "rgba(240,200,120,0.18)");
-    ctx.fillStyle = "#2b3438";
-    ctx.fillRect(700, GY - 170, 300, 170);
-    ctx.fillStyle = "#3a2a20";
-    ctx.fillRect(1030, GY - 230, 240, 230);
-    ctx.fillStyle = "#5b3a24";
-    ctx.fillRect(1050, GY - 200, 200, 32);
-    ctx.font = "700 15px " + fam;
-    ctx.fillStyle = "#ffd28a";
-    ctx.fillText("스텔다 식당", 1150, GY - 178);
-    ctx.fillStyle = "rgba(255,190,110,0.55)";
-    ctx.fillRect(1060, GY - 150, 50, 40);
-    ctx.fillRect(1190, GY - 150, 50, 40);
-    door(ctx, 1150, 50, 92, "#6a4128", "", fam, "rgba(255,180,90,0.32)");
-    ctx.fillStyle = "#2a3236";
-    ctx.fillRect(1320, GY - 190, 300, 190);
-    for (const lx of [380, 960, 1300]) {
-      ctx.fillStyle = "#151b1e";
-      ctx.fillRect(lx, GY - 150, 4, 150);
-      const lg = ctx.createRadialGradient(lx + 2, GY - 150, 2, lx + 2, GY - 100, 110);
-      lg.addColorStop(0, "rgba(255,210,140,0.35)");
-      lg.addColorStop(1, "rgba(255,210,140,0)");
-      ctx.fillStyle = lg;
-      ctx.fillRect(lx - 110, GY - 260, 224, 260);
-    }
-    if (g.step >= 7) drawWater(ctx, 4 + g.flood * 6, t, 0, 420);
-    return;
-  }
-  if (g.zone === "diner") {
-    const wall = ctx.createLinearGradient(0, 0, 0, GY);
-    wall.addColorStop(0, "#2c2019");
-    wall.addColorStop(1, "#46321f");
-    ctx.fillStyle = wall;
-    ctx.fillRect(0, 0, z.width, GY);
-    const glow = ctx.createRadialGradient(400, 80, 10, 400, 160, 420);
-    glow.addColorStop(0, "rgba(255,190,110,0.35)");
-    glow.addColorStop(1, "rgba(255,190,110,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, z.width, GY);
-    ctx.fillStyle = "#3a2a20";
-    ctx.fillRect(0, GY, z.width, H - GY);
-    ctx.fillStyle = "#5a3c26";
-    ctx.fillRect(560, GY - 60, 260, 60);
-    ctx.fillStyle = "#6e4a2e";
-    ctx.fillRect(560, GY - 66, 260, 8);
-    ctx.fillStyle = "#2a1f18";
-    ctx.fillRect(600, 90, 180, 70);
-    ctx.fillStyle = "rgba(255,150,80,0.6)";
-    ctx.fillRect(700, GY - 100, 40, 30);
-    ctx.fillStyle = "rgba(230,230,230,0.25)";
-    for (let i = 0; i < 3; i++) {
-      const sy = GY - 110 - ((t * 25 + i * 20) % 60);
-      ctx.beginPath();
-      ctx.arc(720 + Math.sin(t * 2 + i) * 5, sy, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const tables           = [250, 430];
-    tables.forEach((tx        ) => {
-      ctx.fillStyle = "#7a5636";
-      ctx.fillRect(tx - 40, GY - 44, 80, 8);
-      ctx.fillRect(tx - 4, GY - 36, 8, 36);
-    });
-    ctx.font = "700 13px " + fam;
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffe0a8";
-    ctx.fillText("3", 250, GY - 52);
-    if (g.step >= 3) {
-      ctx.fillStyle = "#e9e2d4";
-      ctx.beginPath();
-      ctx.ellipse(250, GY - 47, 12, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    door(ctx, 60, 44, 92, "#5a3a22", "출입문", fam);
-    if (g.step >= 2) {
-      ctx.fillStyle = "rgba(90,40,20,0.0)";
-    }
-    return;
-  }
-  if (g.zone === "shop") {
-    const wall = ctx.createLinearGradient(0, 0, 0, GY);
-    wall.addColorStop(0, "#222723");
-    wall.addColorStop(1, "#353a31");
-    ctx.fillStyle = wall;
-    ctx.fillRect(0, 0, z.width, GY);
-    const glow = ctx.createRadialGradient(450, 60, 10, 450, 150, 360);
-    glow.addColorStop(0, "rgba(240,210,140,0.28)");
-    glow.addColorStop(1, "rgba(240,210,140,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, z.width, GY);
-    ctx.fillStyle = "#2b2a24";
-    ctx.fillRect(0, GY, z.width, H - GY);
-    for (let s = 0; s < 4; s++) {
-      ctx.fillStyle = "#4a3f2e";
-      ctx.fillRect(170, GY - 40 - s * 50, 170, 6);
-      for (let i = 0; i < 6; i++) {
-        ctx.fillStyle = ["#5f7a7e", "#8a6d3b", "#6b4f3a", "#4e5f4a"][(i + s) % 4];
-        ctx.fillRect(176 + i * 27, GY - 64 - s * 50, 20, 24);
-      }
-    }
-    ctx.fillStyle = "#5a4a34";
-    ctx.fillRect(400, GY - 50, 120, 50);
-    if (g.step <= 5) {
-      for (let i = 0; i < 6; i++) {
-        ctx.fillStyle = i % 2 === 0 ? "#80603c" : "#6d5032";
-        ctx.fillRect(605, GY - 12 - i * 11, 100, 10);
-      }
-    }
-    door(ctx, 60, 44, 92, "#4b4130", "출입문", fam);
-  }
-}
+  function damagePlayer(rawDmg, sourceX, reason) {
+    if (G.invuln > 0 || G.cleared) return;
+    const dmg = Math.max(1, rawDmg - G.def);
+    G.hp = Math.max(0, G.hp - dmg);
+    G.invuln = 1.05;
+    G.climbing = null;
+    const dir = G.px < sourceX ? -1 : 1;
+    G.vx = dir * 210;
+    G.vy = -260;
+    G.onGround = false;
+    updateHUD();
 
-function drawRain(ctx                          , drops        , dt        , heavy         )       {
-  ctx.strokeStyle = heavy ? "rgba(170,210,225,0.45)" : "rgba(170,210,225,0.3)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  drops.forEach((d      ) => {
-    d.y += d.s * dt * (heavy ? 1.4 : 1);
-    d.x -= d.s * dt * 0.15;
-    if (d.y > H) {
-      d.y = -10;
-      d.x = Math.random() * (W + 60);
+    if (G.hp <= 0) {
+      respawnPlayer(reason);
+    } else {
+      toast(reason + " 피해 -" + dmg + " (남은 체력 " + G.hp + "/" + G.maxHp + ")", 1.8);
     }
-    if (d.x < -20) d.x = W + 20;
-    ctx.moveTo(d.x, d.y);
-    ctx.lineTo(d.x - 3, d.y + 12);
-  });
-  ctx.stroke();
-}
+  }
 
-function render(ctx                          , g      , drops        , dt        , fam        )       {
-  const z = ZONES[g.zone];
-  const cx = Math.max(0, Math.min(z.width - W, g.px - W / 2));
-  ctx.clearRect(0, 0, W, H);
-  ctx.save();
-  ctx.translate(-cx, 0);
-  drawZone(ctx, g, cx, fam);
-  const t = g.time;
-  const idle = (ph        )         => Math.sin(t * 2 + ph);
-  if (g.zone === "home") {
-    if (!g.momGone) drawPerson(ctx, g.wave > 0 ? 400 + g.wave * 80 : 400, P_MOM, 0, 0, false, g.px < 400 ? -1 : 1, fam);
-    if (g.step >= 8 && !g.dadGone) drawPerson(ctx, g.dadX, P_DAD, 0, t * 10, g.dadLeaving, g.dadLeaving ? 1 : g.px < g.dadX ? -1 : 1, fam);
+  function respawnPlayer(reason) {
+    G.respawnCount += 1;
+    const sp = G.lastSpawn;
+    G.hp = G.maxHp;
+    G.invuln = 1.2;
+    G.fade = 1;
+    G.stage = sp.stage;
+    G.px = sp.x;
+    G.py = sp.y;
+    G.vx = 0;
+    G.vy = 0;
+    G.climbing = null;
+    G.crouching = false;
+    if (G.stage === "alley") {
+      G.loosePlate.state = "solid";
+      G.loosePlate.timer = 0;
+    }
+    toast(reason + " — 마지막 스폰 지점에서 부활했습니다 (HP " + G.hp + "/" + G.maxHp + ")", 2.8);
+    updateHUD();
   }
-  if (g.zone === "downtown") {
-    drawPerson(ctx, 820 + idle(0) * 2, P_RES1, 0, 0, false, -1, fam);
-    drawPerson(ctx, 1450, P_RES2, 0, 0, false, -1, fam);
+
+  function playerBox() {
+    const h = G.crouching ? PH_CROUCH : PH_STAND;
+    return { x: G.px - PW / 2, y: G.py - h, w: PW, h: h };
   }
-  if (g.zone === "diner") {
-    drawPerson(ctx, 430, P_GUEST, 0, 0, false, -1, fam);
-    drawPerson(ctx, 650 + idle(1) * 3, P_STELDA, 0, 0, false, g.px < 650 ? -1 : 1, fam);
+
+  function overlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
-  if (g.zone === "shop") {
-    drawPerson(ctx, 450, P_MAT, 0, 0, false, g.px < 450 ? -1 : 1, fam);
+
+  function update(dt) {
+    G.time += dt;
+    if (G.fade > 0) G.fade = Math.max(0, G.fade - dt * 2.4);
+    if (G.toastTimer > 0) G.toastTimer = Math.max(0, G.toastTimer - dt);
+    if (G.invuln > 0) G.invuln = Math.max(0, G.invuln - dt);
+    if (G.atkTimer > 0) G.atkTimer = Math.max(0, G.atkTimer - dt);
+    if (G.atkCd > 0) G.atkCd = Math.max(0, G.atkCd - dt);
+
+    if (G.stage === "home") {
+      if (G.dadLeaving) {
+        G.dadX += 140 * dt;
+        if (G.dadX >= 16.8 * T) {
+          G.dadLeaving = false;
+          G.dadGone = true;
+        }
+      }
+      if (G.wave > 0 && !G.cleared) {
+        G.wave += dt * 0.55;
+        G.homeWater = Math.min(130, 16 + G.wave * 95);
+        if (G.wave >= 1.2 && !G.momGone) {
+          G.momGone = true;
+          say([
+            { who: "", text: "천장을 막고 있던 나무판자와 함께 거센 급류가 쏟아져 엄마를 휩쓸고 지나간다." },
+            { who: "리베라", text: "엄마!!!" },
+            { who: "", text: "리베라는 절망 속에서도 가족사진을 꼭 쥔 채, 도움을 요청하기 위해 다시 메트로시티 도심으로 향한다." }
+          ], () => {
+            G.step = 11;
+            G.cleared = true;
+            clearOverlay.classList.add("show");
+            updateHUD();
+          });
+        }
+      }
+    }
+
+    if (G.dialog || G.cleared) {
+      updateCamera(dt);
+      return;
+    }
+
+    const st = STAGES[G.stage];
+
+    const nearClimb = st.climbables.find(c =>
+      Math.abs(G.px - c.x) < 28 && G.py >= c.topY - 8 && G.py <= c.botY + 14
+    );
+
+    if (!G.climbing && nearClimb && (keys.up || (keys.down && G.py < nearClimb.botY - 8))) {
+      G.climbing = nearClimb;
+      G.px = nearClimb.x;
+      G.vx = 0;
+      G.vy = 0;
+      G.crouching = false;
+      G.onGround = false;
+    }
+
+    if (G.climbing) {
+      const c = G.climbing;
+      G.px = c.x;
+      if (keys.up) G.py -= CLIMB_SPD * dt;
+      if (keys.down) G.py += CLIMB_SPD * dt;
+      if (keys.left) { G.face = -1; G.climbing = null; G.vx = -MOVE_SPD * 0.6; }
+      else if (keys.right) { G.face = 1; G.climbing = null; G.vx = MOVE_SPD * 0.6; }
+
+      if (G.climbing) {
+        if (G.py <= c.topY) {
+          G.py = c.topY;
+          G.climbing = null;
+          G.onGround = true;
+          G.vy = 0;
+        } else if (G.py >= c.botY) {
+          G.py = c.botY;
+          G.climbing = null;
+          G.onGround = true;
+          G.vy = 0;
+        }
+      }
+    } else {
+      G.crouching = G.onGround && keys.down;
+      const spd = G.crouching ? CROUCH_SPD : MOVE_SPD;
+      let moveDir = 0;
+      if (keys.left) moveDir -= 1;
+      if (keys.right) moveDir += 1;
+
+      if (moveDir !== 0) {
+        G.face = moveDir;
+        G.vx = moveDir * spd;
+        G.walkAnim += dt * (G.crouching ? 5 : 9);
+      } else {
+        G.vx *= Math.pow(0.001, dt);
+        if (Math.abs(G.vx) < 4) G.vx = 0;
+      }
+
+      G.vy += GRAV * dt;
+      if (G.vy > 900) G.vy = 900;
+
+      const solids = st.solids.slice();
+      if (G.stage === "alley" && G.loosePlate.state !== "fallen") {
+        solids.push({
+          x: G.loosePlate.x, y: G.loosePlate.y,
+          w: G.loosePlate.w, h: G.loosePlate.h,
+          oneWay: true, isLoose: true
+        });
+      }
+
+      const prevY = G.py;
+      G.px += G.vx * dt;
+      let pb = playerBox();
+      for (const s of solids) {
+        if (s.oneWay) continue;
+        if (overlap(pb, s)) {
+          if (G.vx > 0) G.px = s.x - PW / 2;
+          else if (G.vx < 0) G.px = s.x + s.w + PW / 2;
+          G.vx = 0;
+          pb = playerBox();
+        }
+      }
+
+      for (const tr of getTraps(G.stage)) {
+        if (tr.blocking && overlap(pb, tr)) {
+          damagePlayer(tr.dmg, tr.x + tr.w / 2, tr.label);
+          G.px = Math.min(G.px, tr.x - PW / 2 - 4);
+          pb = playerBox();
+        }
+      }
+
+      G.py += G.vy * dt;
+      G.onGround = false;
+      pb = playerBox();
+      for (const s of solids) {
+        if (s.oneWay) {
+          if (G.vy >= 0 && prevY <= s.y + 8 && G.py >= s.y && pb.x + pb.w > s.x && pb.x < s.x + s.w) {
+            G.py = s.y;
+            G.vy = 0;
+            G.onGround = true;
+            if (s.isLoose && G.loosePlate.state === "solid") {
+              G.loosePlate.state = "shaking";
+              G.loosePlate.timer = 0.38;
+              toast("고정이 안 된 철판이 흔들린다! 점프하세요!", 1.2);
+            }
+            pb = playerBox();
+          }
+        } else {
+          if (overlap(pb, s)) {
+            if (G.vy >= 0 && prevY <= s.y + 12) {
+              G.py = s.y;
+              G.vy = 0;
+              G.onGround = true;
+            } else if (G.vy < 0 && prevY - pb.h >= s.y + s.h - 16) {
+              G.py = s.y + s.h + pb.h;
+              G.vy = 0;
+            }
+            pb = playerBox();
+          }
+        }
+      }
+    }
+
+    if (G.stage === "alley") {
+      const lp = G.loosePlate;
+      if (lp.state === "shaking") {
+        lp.timer -= dt;
+        if (lp.timer <= 0) {
+          lp.state = "fallen";
+          lp.timer = 3.5;
+        }
+      } else if (lp.state === "fallen") {
+        lp.timer -= dt;
+        if (lp.timer <= 0) {
+          lp.state = "solid";
+          lp.timer = 0;
+        }
+      }
+    }
+
+    const pbNow = playerBox();
+    for (const tr of getTraps(G.stage)) {
+      if (!tr.active) continue;
+      if (overlap(pbNow, tr)) {
+        damagePlayer(tr.dmg, tr.x + tr.w / 2, tr.label);
+        break;
+      }
+    }
+
+    if (G.stage === "alley") {
+      for (const r of G.rats) {
+        if (!r.alive) continue;
+        if (r.hitFlash > 0) r.hitFlash = Math.max(0, r.hitFlash - dt);
+        r.x += r.dir * r.speed * dt;
+        if (r.x <= r.minX) { r.x = r.minX; r.dir = 1; }
+        if (r.x >= r.maxX) { r.x = r.maxX; r.dir = -1; }
+        const rBox = { x: r.x - 16, y: r.y - 22, w: 32, h: 22 };
+        if (overlap(pbNow, rBox)) {
+          damagePlayer(1, r.x, "쥐");
+        }
+      }
+    }
+
+    for (const d of rain) {
+      d.y += d.s * dt;
+      d.x -= d.s * 0.22 * dt;
+      if (d.y > CH) { d.y = -10; d.x = Math.random() * (CW + 120); }
+      if (d.x < -20) d.x = CW + 20;
+    }
+
+    updateCamera(dt);
   }
-  drawPerson(ctx, g.px, P_RIVERA, g.py, g.walk, g.moving && g.py === 0, g.face, fam);
-  if (g.items.includes("planks") && g.zone !== "home") {
-    ctx.fillStyle = "#7a5a38";
+
+  function updateCamera(dt) {
+    const st = STAGES[G.stage];
+    const targetX = Math.max(0, Math.min(st.w - CW, G.px - CW * 0.5));
+    const targetY = Math.max(0, Math.min(st.h - CH, G.py - CH * 0.58));
+    if (G.fade > 0.85) {
+      G.camX = targetX;
+      G.camY = targetY;
+    } else {
+      const k = 1 - Math.pow(0.0005, dt);
+      G.camX += (targetX - G.camX) * k;
+      G.camY += (targetY - G.camY) * k;
+    }
+  }
+
+  function updateHUD() {
+    const st = STAGES[G.stage];
+    uiStageName.textContent = st.name;
+    uiCombatBadge.textContent = st.combat ? "전투지역" : "비전투지역";
+    uiCombatBadge.className = "badge " + (st.combat ? "combat" : "safe");
+
+    let hpHtml = "";
+    for (let i = 0; i < G.maxHp; i++) {
+      hpHtml += '<span class="heart ' + (i < G.hp ? "full" : "empty") + '">♥</span>';
+    }
+    hpHtml += '<span style="margin-left:4px;color:#cfdceb">' + G.hp + "/" + G.maxHp + "</span>";
+    uiHp.innerHTML = hpHtml;
+
+    uiInv.innerHTML = G.items.map(function(it) {
+      return '<span class="badge item">🎒 ' + it + "</span>";
+    }).join(" ");
+
+    uiObj.textContent = "목표: " + (OBJECTIVES[G.step] || OBJECTIVES[OBJECTIVES.length - 1]);
+
+    const tgt = TARGET_STAGE[G.step] || "home";
+    uiMinimap.innerHTML = STAGE_ORDER.map(function(id, i) {
+      const cls = ["mm-node", id === G.stage ? "cur" : "", id === tgt && id !== G.stage ? "tgt" : ""].join(" ");
+      return (i > 0 ? '<span class="mm-arrow">›</span>' : "") + '<span class="' + cls + '">' + STAGE_SHORT[id] + "</span>";
+    }).join("");
+  }
+
+  function drawBackground(st) {
+    const grad = ctx.createLinearGradient(0, 0, 0, CH);
+    grad.addColorStop(0, st.bgTop);
+    grad.addColorStop(1, st.bgBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CW, CH);
+
     ctx.save();
-    ctx.translate(g.px - g.face * 10, GY - g.py - 36);
-    ctx.rotate(-0.5 * g.face);
-    ctx.fillRect(-3, -18, 6, 36);
+    const px = -G.camX * 0.25;
+    if (st.outdoor) {
+      ctx.fillStyle = "rgba(18, 30, 46, 0.7)";
+      for (let i = 0; i < 16; i++) {
+        const bx = (i * 150 + px % 150);
+        const bh = 160 + ((i * 53) % 140);
+        ctx.fillRect(bx, CH - bh, 110, bh);
+        ctx.fillStyle = "rgba(100, 170, 230, 0.12)";
+        for (let wy = CH - bh + 18; wy < CH - 60; wy += 28) {
+          ctx.fillRect(bx + 16, wy, 18, 12);
+          ctx.fillRect(bx + 50, wy, 18, 12);
+          ctx.fillRect(bx + 80, wy, 14, 12);
+        }
+        ctx.fillStyle = "rgba(18, 30, 46, 0.7)";
+      }
+    } else {
+      ctx.strokeStyle = "rgba(120, 150, 190, 0.06)";
+      ctx.lineWidth = 1;
+      for (let gx = -(G.camX % T); gx < CW; gx += T) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, CH); ctx.stroke();
+      }
+      for (let gy = -(G.camY % T); gy < CH; gy += T) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(CW, gy); ctx.stroke();
+      }
+    }
     ctx.restore();
   }
-  if ((g.zone === "alley" && g.step >= 7) || (g.zone === "home" && g.step >= 8)) {
-    const lvl = g.zone === "alley" ? 14 + g.flood * 34 : g.homeWater;
-    ctx.fillStyle = "rgba(38,104,118,0.35)";
-    ctx.fillRect(g.px - 14, GY + 6 - lvl, 28, lvl);
-  }
-  const near = !g.dialog && !g.cleared && g.wave === 0 ? nearest(g) : null;
-  if (near) {
-    const label = "[E] " + near.label;
-    ctx.font = "600 13px " + fam;
-    const tw = ctx.measureText(label).width + 18;
-    const by = GY - 112 + Math.sin(t * 4) * 2;
-    ctx.fillStyle = "rgba(10,14,16,0.82)";
-    ctx.fillRect(near.x - tw / 2, by, tw, 24);
-    ctx.strokeStyle = "rgba(255,200,110,0.8)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(near.x - tw / 2 + 0.5, by + 0.5, tw - 1, 23);
-    ctx.fillStyle = "#ffd48a";
-    ctx.textAlign = "center";
-    ctx.fillText(label, near.x, by + 16);
-  }
-  ctx.restore();
-  if (z.outdoor) drawRain(ctx, drops, dt, g.step >= 7);
-  if (g.zone === "home" && g.step >= 8) drawRain(ctx, drops.slice(0, 25), dt, false);
-  const vg = ctx.createRadialGradient(W / 2, H / 2, 160, W / 2, H / 2, 520);
-  vg.addColorStop(0, "rgba(0,0,0,0)");
-  vg.addColorStop(1, "rgba(0,0,0,0.45)");
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, W, H);
-  ctx.font = "600 13px " + fam;
-  ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(8,12,14,0.6)";
-  ctx.fillRect(10, 10, ctx.measureText(z.name).width + 20, 26);
-  ctx.fillStyle = "#e6eeee";
-  ctx.fillText(z.name, 20, 28);
-  if (g.wave > 0) {
-    ctx.fillStyle = "rgba(200,235,240," + Math.max(0, 0.35 - Math.abs(g.wave - 1.2) * 0.3) + ")";
-    ctx.fillRect(0, 0, W, H);
-  }
-  if (g.fade > 0) {
-    ctx.fillStyle = "rgba(0,0,0," + g.fade + ")";
-    ctx.fillRect(0, 0, W, H);
-  }
-}
 
-function snapshot(g      )          {
-  return {
-    zone: g.zone,
-    step: g.step,
-    items: [...g.items],
-    line: g.dialog ? g.dialog[g.di] : null,
-    di: g.di,
-    dn: g.dialog ? g.dialog.length : 0,
-    cleared: g.cleared,
-  };
-}
+  function drawPerson(x, y, bodyColor, hairColor, label, crouch, face, walk) {
+    ctx.save();
+    ctx.translate(x, y);
+    const h = crouch ? 44 : 84;
+    const legSwing = Math.sin(walk || 0) * 6;
 
-function sig(u         )         {
-  return [u.zone, u.step, u.items.join(","), u.line ? u.line.text : "", u.di, u.cleared ? 1 : 0].join("|");
-}
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath(); ctx.ellipse(0, 0, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
 
-const MINI                                         = [
-  { id: "home", x: 2, y: 14 },
-  { id: "alley", x: 62, y: 14 },
-  { id: "downtown", x: 122, y: 14 },
-  { id: "shop", x: 186, y: 2 },
-  { id: "diner", x: 186, y: 28 },
-];
-
-
-const FAM = getComputedStyle(document.body).fontFamily || "sans-serif";
-let game = newGame();
-const keys = { left: false, right: false, jump: false };
-
-const canvas = document.getElementById("game");
-const stage = document.getElementById("stage");
-const elObj = document.getElementById("obj");
-const elInv = document.getElementById("inv");
-const elDialog = document.getElementById("dialog");
-const elWho = document.getElementById("who");
-const elTxt = document.getElementById("txt");
-const elHint = document.getElementById("dhint");
-const elClear = document.getElementById("clear");
-const miniGroups = Array.from(document.querySelectorAll(".mini g[data-zone]"));
-
-function renderUi(u) {
-  elObj.textContent = OBJECTIVES[Math.min(u.step, OBJECTIVES.length - 1)];
-  elInv.textContent = "소지품: " + (u.items.length > 0 ? u.items.map((i) => ITEM_NAME[i]).join(", ") : "없음");
-  const target = TARGET[Math.min(u.step, TARGET.length - 1)];
-  miniGroups.forEach((gEl) => {
-    const id = gEl.getAttribute("data-zone");
-    const cur = id === u.zone;
-    const tgt = id === target && !cur && !u.cleared;
-    gEl.classList.toggle("cur", cur);
-    gEl.classList.toggle("tgt", tgt);
-  });
-  if (u.line) {
-    elDialog.classList.remove("hidden");
-    if (u.line.who) {
-      elWho.textContent = u.line.who;
-      elWho.classList.remove("hidden");
-      elTxt.classList.remove("narr");
+    if (crouch) {
+      ctx.fillStyle = "#222b36";
+      ctx.fillRect(-12, -16, 24, 16);
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(-13, -34, 26, 20);
+      ctx.fillStyle = "#f2cbb0";
+      ctx.beginPath(); ctx.arc(face * 3, -39, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hairColor;
+      ctx.beginPath(); ctx.arc(face * 2, -41, 9.5, Math.PI, Math.PI * 2); ctx.fill();
     } else {
-      elWho.textContent = "";
-      elWho.classList.add("hidden");
-      elTxt.classList.add("narr");
+      ctx.strokeStyle = "#24303e";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-4, -26); ctx.lineTo(-4 - legSwing, -3);
+      ctx.moveTo(4, -26); ctx.lineTo(4 + legSwing, -3);
+      ctx.stroke();
+
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(-11, -58, 22, 34);
+
+      ctx.fillStyle = "#f2cbb0";
+      ctx.beginPath(); ctx.arc(0, -70, 10, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = hairColor;
+      ctx.beginPath(); ctx.arc(0, -72, 10.8, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+      ctx.fillStyle = "#1b1d24";
+      ctx.fillRect(face > 0 ? 3 : -6, -71, 3, 3);
     }
-    elTxt.textContent = u.line.text;
-    elHint.textContent = "E · Enter · 클릭으로 계속 (" + (u.di + 1) + "/" + u.dn + ")";
-  } else {
-    elDialog.classList.add("hidden");
+
+    if (label) {
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(10,14,20,0.75)";
+      const tw = ctx.measureText(label).width + 10;
+      ctx.fillRect(-tw / 2, -h - 22, tw, 16);
+      ctx.fillStyle = "#e6f0fa";
+      ctx.fillText(label, 0, -h - 10);
+    }
+    ctx.restore();
   }
-  elClear.classList.toggle("hidden", !u.cleared);
-}
 
-function focusGame() { stage.focus({ preventScroll: true }); }
+  function draw() {
+    const st = STAGES[G.stage];
+    drawBackground(st);
 
-function restart() {
-  game = newGame();
-  keys.left = keys.right = keys.jump = false;
-  renderUi(snapshot(game));
-  focusGame();
-}
+    ctx.save();
+    ctx.translate(-Math.round(G.camX), -Math.round(G.camY));
 
-function hold(btn, key) {
-  btn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys[key] = true; });
-  const off = () => { keys[key] = false; };
-  btn.addEventListener("pointerup", off);
-  btn.addEventListener("pointerleave", off);
-  btn.addEventListener("pointercancel", off);
-}
-
-function boot() {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  const drops = [];
-  for (let i = 0; i < 140; i++) drops.push({ x: Math.random() * W, y: Math.random() * H, s: 380 + Math.random() * 260 });
-  let last = performance.now();
-  let lastSig = "";
-  const loop = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    update(game, keys, dt);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    render(ctx, game, drops, dt, FAM);
-    const snap = snapshot(game);
-    const s = sig(snap);
-    if (s !== lastSig) {
-      lastSig = s;
-      renderUi(snap);
+    for (const s of st.solids) {
+      if (s.oneWay) {
+        ctx.fillStyle = "#485b73";
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.fillStyle = "#7692b3";
+        ctx.fillRect(s.x, s.y, s.w, 4);
+      } else {
+        ctx.fillStyle = "#1b2430";
+        ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.strokeStyle = "#314257";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(s.x + 1, s.y + 1, s.w - 2, s.h - 2);
+        ctx.fillStyle = "#3a4e66";
+        ctx.fillRect(s.x, s.y, s.w, 5);
+      }
     }
-    requestAnimationFrame(loop);
+
+    if (G.stage === "alley") {
+      const lp = G.loosePlate;
+      if (lp.state !== "fallen") {
+        const shake = lp.state === "shaking" ? Math.sin(G.time * 55) * 4 : 0;
+        ctx.fillStyle = lp.state === "shaking" ? "#b84b39" : "#6b3e3e";
+        ctx.fillRect(lp.x + shake, lp.y, lp.w, lp.h);
+        ctx.fillStyle = "#f6ad55";
+        for (let sx = lp.x + 8; sx < lp.x + lp.w - 10; sx += 22) {
+          ctx.fillRect(sx + shake, lp.y + 3, 10, 5);
+        }
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffd6a5";
+        ctx.fillText("고정 안 된 철판", lp.x + lp.w / 2, lp.y - 6);
+      }
+    }
+
+    for (const c of st.climbables) {
+      if (c.kind === "rope") {
+        ctx.strokeStyle = "#d6a86c";
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(c.x, c.topY); ctx.lineTo(c.x, c.botY); ctx.stroke();
+        ctx.strokeStyle = "#8c6239";
+        ctx.lineWidth = 2;
+        for (let ry = c.topY + 12; ry < c.botY; ry += 18) {
+          ctx.beginPath(); ctx.moveTo(c.x - 5, ry); ctx.lineTo(c.x + 5, ry + 5); ctx.stroke();
+        }
+      } else if (c.kind === "ladder") {
+        ctx.strokeStyle = "#6aa8d6";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(c.x - 14, c.topY); ctx.lineTo(c.x - 14, c.botY);
+        ctx.moveTo(c.x + 14, c.topY); ctx.lineTo(c.x + 14, c.botY);
+        ctx.stroke();
+        for (let ry = c.topY + 14; ry < c.botY; ry += 22) {
+          ctx.beginPath(); ctx.moveTo(c.x - 14, ry); ctx.lineTo(c.x + 14, ry); ctx.stroke();
+        }
+      } else if (c.kind === "chain") {
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 4;
+        for (let ry = c.topY; ry < c.botY; ry += 16) {
+          ctx.strokeRect(c.x - 5, ry, 10, 12);
+        }
+      }
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#9bd5ff";
+      ctx.fillText(c.label, c.x, c.topY - 8);
+    }
+
+    const spark = Math.sin(G.time * 28) > 0;
+    for (const tr of getTraps(G.stage)) {
+      if (tr.kind === "water_jet") {
+        if (tr.active) {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.78)";
+          ctx.fillRect(tr.x, tr.y, tr.w, tr.h);
+          ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+          const off = (G.time * 260) % 28;
+          for (let wy = tr.y + off; wy < tr.y + tr.h; wy += 28) {
+            ctx.fillRect(tr.x + 8, wy, tr.w - 16, 10);
+          }
+          ctx.strokeStyle = "#ff4d5a";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(tr.x, tr.y, tr.w, tr.h);
+        } else {
+          ctx.fillStyle = "rgba(100, 116, 139, 0.25)";
+          ctx.fillRect(tr.x + 10, tr.y, tr.w - 20, 14);
+        }
+      } else if (tr.kind === "elec_puddle") {
+        ctx.fillStyle = tr.active ? "rgba(56, 189, 248, 0.65)" : "rgba(56, 130, 175, 0.35)";
+        ctx.fillRect(tr.x, tr.y, tr.w, tr.h);
+        if (tr.active) {
+          ctx.strokeStyle = spark ? "#fde047" : "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let ex = tr.x; ex <= tr.x + tr.w; ex += 24) {
+            ctx.lineTo(ex, tr.y + (spark ? 2 : 10) * Math.sin(ex * 0.2 + G.time * 20));
+          }
+          ctx.stroke();
+        }
+      } else if (tr.kind === "floor_elec" || tr.kind === "ceil_elec") {
+        ctx.fillStyle = "#2d3748";
+        ctx.fillRect(tr.x, tr.y, tr.w, tr.h);
+        ctx.strokeStyle = spark ? "#facc15" : "#f97316";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        if (tr.kind === "floor_elec") {
+          ctx.moveTo(tr.x, tr.y + 8);
+          ctx.lineTo(tr.x + tr.w * 0.33, tr.y + 2);
+          ctx.lineTo(tr.x + tr.w * 0.66, tr.y + 14);
+          ctx.lineTo(tr.x + tr.w, tr.y + 6);
+        } else {
+          ctx.moveTo(tr.x + tr.w / 2, tr.y);
+          ctx.lineTo(tr.x + tr.w / 2 + (spark ? 6 : -6), tr.y + tr.h * 0.5);
+          ctx.lineTo(tr.x + tr.w / 2, tr.y + tr.h);
+        }
+        ctx.stroke();
+      } else if (tr.kind === "ceil_barb" || tr.kind === "floor_barb") {
+        ctx.fillStyle = "#7f1d1d";
+        ctx.fillRect(tr.x, tr.y, tr.w, tr.h);
+        ctx.strokeStyle = "#fca5a5";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(tr.x, tr.y, tr.w, tr.h);
+      } else if (tr.kind === "ceil_bulb") {
+        ctx.fillStyle = spark ? "rgba(250, 204, 21, 0.85)" : "rgba(239, 68, 68, 0.7)";
+        ctx.fillRect(tr.x, tr.y, tr.w, tr.h);
+      }
+
+      if (tr.active) {
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ff9ea6";
+        ctx.fillText(tr.label, tr.x + tr.w / 2, tr.y - 5);
+      }
+    }
+
+    const nearIt = findNearestInteractable();
+    for (const it of getInteractables(G.stage)) {
+      if (it.kind === "portal") {
+        ctx.fillStyle = "rgba(139, 92, 246, 0.35)";
+        ctx.fillRect(it.x - 24, it.y - 96, 48, 96);
+        ctx.strokeStyle = "#a78bfa";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(it.x - 24, it.y - 96, 48, 96);
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ddd6fe";
+        ctx.fillText(it.label, it.x, it.y - 104);
+      } else if (it.kind === "valve") {
+        const off = G.valves[it.idx];
+        ctx.fillStyle = off ? "#22c55e" : "#ef4444";
+        ctx.beginPath(); ctx.arc(it.x, it.y - 36, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+        ctx.fillText(String(it.idx + 1), it.x, it.y - 32);
+      } else if (it.kind === "breaker") {
+        ctx.fillStyle = G.electricOff ? "#22c55e" : "#eab308";
+        ctx.fillRect(it.x - 14, it.y - 44, 28, 34);
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(it.x - 14, it.y - 44, 28, 34);
+        ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
+        ctx.fillText(G.electricOff ? "전원 OFF" : "전기 차단", it.x, it.y - 50);
+      } else if (it.kind === "lever") {
+        ctx.fillStyle = G.secretOpen ? "#22c55e" : "#38bdf8";
+        ctx.fillRect(it.x - 14, it.y - 30, 28, 30);
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(it.x, it.y - 26);
+        ctx.lineTo(it.x + (G.secretOpen ? 16 : -16), it.y - 52);
+        ctx.stroke();
+      } else if (it.id === "bed") {
+        ctx.fillStyle = "#334155"; ctx.fillRect(it.x - 42, it.y - 26, 84, 26);
+        ctx.fillStyle = "#60a5fa"; ctx.fillRect(it.x - 36, it.y - 34, 26, 12);
+        ctx.fillStyle = "#3b82f6"; ctx.fillRect(it.x - 8, it.y - 30, 46, 12);
+      } else if (it.id === "worktable" || it.id === "table3" || it.id === "shelves" || it.id === "boxes" || it.id === "planks") {
+        ctx.fillStyle = it.id === "planks" ? "#a16207" : "#475569";
+        ctx.fillRect(it.x - 30, it.y - 38, 60, 38);
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5; ctx.strokeRect(it.x - 30, it.y - 38, 60, 38);
+      } else if (it.kind === "npc") {
+        const col = it.id.includes("mom") ? "#c07864"
+          : it.id.includes("dad") ? "#50667d"
+          : it.id === "stelda" ? "#a8553b"
+          : it.id === "matender" ? "#7a6845"
+          : "#5f6e7d";
+        drawPerson(it.x, it.y, col, "#3b2c25", it.label, false, it.x > G.px ? -1 : 1, 0);
+      }
+
+      if (nearIt && nearIt.id === it.id && !G.dialog) {
+        const py = it.kind === "npc" ? it.y - 116 : it.y - 72;
+        const txt = "[E] " + it.label;
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        const tw = ctx.measureText(txt).width + 16;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.fillRect(it.x - tw / 2, py - 16, tw, 22);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(it.x - tw / 2, py - 16, tw, 22);
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillText(txt, it.x, py - 1);
+      }
+    }
+
+    if (G.stage === "alley") {
+      for (const r of G.rats) {
+        if (!r.alive) continue;
+        ctx.save();
+        ctx.translate(r.x, r.y);
+        ctx.fillStyle = r.hitFlash > 0 ? "#ffffff" : "#64748b";
+        ctx.beginPath(); ctx.ellipse(0, -10, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath(); ctx.arc(r.dir * 8, -17, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(r.dir > 0 ? 10 : -13, -13, 3, 3);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-r.dir * 15, -9); ctx.lineTo(-r.dir * 27, -14); ctx.stroke();
+        ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fca5a5";
+        ctx.fillText("쥐 (HP 1)", 0, -25);
+        ctx.restore();
+      }
+    }
+
+    if (G.invuln <= 0 || Math.floor(G.time * 16) % 2 === 0) {
+      drawPerson(G.px, G.py, "#38b2ac", "#23262e", "리베라", G.crouching, G.face, G.walkAnim);
+    }
+
+    if (G.atkTimer > 0) {
+      ctx.save();
+      ctx.translate(G.px + G.face * 26, G.py - (G.crouching ? 24 : 46));
+      ctx.strokeStyle = "rgba(255, 240, 150, 0.9)";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      if (G.face > 0) ctx.arc(0, 0, 38, -0.9, 0.9);
+      else ctx.arc(0, 0, 38, Math.PI - 0.9, Math.PI + 0.9);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (G.stage === "home" && G.homeWater > 0) {
+      ctx.fillStyle = "rgba(30, 110, 160, 0.52)";
+      ctx.fillRect(4 * T, 10 * T - G.homeWater, 14 * T, G.homeWater);
+      if (G.leak && !G.fixed) {
+        ctx.fillStyle = "rgba(125, 211, 252, 0.7)";
+        ctx.fillRect(11.4 * T, 4 * T, 14, 6 * T);
+      }
+    }
+
+    if (G.stage === "alley" && G.step === 7) {
+      const fh = 42 + Math.sin(G.time * 3) * 6;
+      ctx.fillStyle = "rgba(24, 96, 145, 0.55)";
+      ctx.fillRect(9 * T, 17 * T - fh, 46 * T, fh);
+    }
+
+    if (G.showGuide && st.guide.length > 0) {
+      ctx.save();
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 6]);
+      for (const g of st.guide) {
+        ctx.strokeStyle = g.color;
+        ctx.beginPath();
+        g.pts.forEach(function(pt, idx) {
+          const gx = pt[0] * T, gy = pt[1] * T;
+          if (idx === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+        });
+        ctx.stroke();
+        const mid = g.pts[Math.floor(g.pts.length / 2)];
+        ctx.setLineDash([]);
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "rgba(0,0,0,0.78)";
+        const tw = ctx.measureText(g.label).width + 10;
+        ctx.fillRect(mid[0] * T - tw / 2, mid[1] * T - 22, tw, 17);
+        ctx.fillStyle = g.color;
+        ctx.textAlign = "center";
+        ctx.fillText(g.label, mid[0] * T, mid[1] * T - 10);
+        ctx.setLineDash([10, 6]);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    if (st.outdoor) {
+      ctx.strokeStyle = G.step === 7 ? "rgba(186, 230, 253, 0.45)" : "rgba(148, 197, 235, 0.22)";
+      ctx.lineWidth = G.step === 7 ? 2 : 1.2;
+      ctx.beginPath();
+      for (const d of rain) {
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 4, d.y + 14);
+      }
+      ctx.stroke();
+    }
+
+    if (G.toastTimer > 0 && G.toast) {
+      ctx.save();
+      ctx.font = "bold 13px sans-serif";
+      const tw = ctx.measureText(G.toast).width + 28;
+      ctx.fillStyle = "rgba(10, 18, 30, 0.9)";
+      ctx.fillRect((CW - tw) / 2, 16, tw, 30);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect((CW - tw) / 2, 16, tw, 30);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.textAlign = "center";
+      ctx.fillText(G.toast, CW / 2, 35);
+      ctx.restore();
+    }
+
+    if (G.fade > 0) {
+      ctx.fillStyle = "rgba(6, 9, 14, " + G.fade.toFixed(3) + ")";
+      ctx.fillRect(0, 0, CW, CH);
+    }
+  }
+
+  window.addEventListener("keydown", function(e) {
+    const k = e.key.toLowerCase();
+    if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(k)) e.preventDefault();
+    if (k === "a" || k === "arrowleft") keys.left = true;
+    if (k === "d" || k === "arrowright") keys.right = true;
+    if (k === "w" || k === "arrowup") keys.up = true;
+    if (k === "s" || k === "arrowdown") keys.down = true;
+    if (k === " ") {
+      if (G.dialog) advanceDialog();
+      else doJump();
+    }
+    if (k === "e" || k === "enter") doInteract();
+    if (k === "x") doAttack();
+    if (k === "g") toggleGuide();
+  });
+
+  window.addEventListener("keyup", function(e) {
+    const k = e.key.toLowerCase();
+    if (k === "a" || k === "arrowleft") keys.left = false;
+    if (k === "d" || k === "arrowright") keys.right = false;
+    if (k === "w" || k === "arrowup") keys.up = false;
+    if (k === "s" || k === "arrowdown") keys.down = false;
+  });
+
+  canvas.addEventListener("mousedown", function(e) {
+    if (e.button !== 0) return;
+    if (G.dialog) advanceDialog();
+    else doAttack();
+  });
+  dialogBox.addEventListener("click", function() { advanceDialog(); });
+
+  function toggleGuide() {
+    G.showGuide = !G.showGuide;
+    btnGuide.classList.toggle("on", G.showGuide);
+    toast(G.showGuide ? "원작 레벨 패스 루트 표시 ON" : "레벨 패스 루트 표시 OFF", 1.5);
+  }
+  btnGuide.addEventListener("click", toggleGuide);
+
+  function restartGame() {
+    G = createGame();
+    clearOverlay.classList.remove("show");
+    renderDialog();
+    updateHUD();
+  }
+  btnRestart.addEventListener("click", restartGame);
+
+  document.querySelectorAll("[data-hold]").forEach(function(btn) {
+    const dir = btn.getAttribute("data-hold");
+    const on = function(e) { e.preventDefault(); keys[dir] = true; btn.classList.add("active"); };
+    const off = function(e) { e.preventDefault(); keys[dir] = false; btn.classList.remove("active"); };
+    btn.addEventListener("mousedown", on);
+    btn.addEventListener("mouseup", off);
+    btn.addEventListener("mouseleave", off);
+    btn.addEventListener("touchstart", on, { passive: false });
+    btn.addEventListener("touchend", off, { passive: false });
+    btn.addEventListener("touchcancel", off, { passive: false });
+  });
+  document.querySelectorAll("[data-tap]").forEach(function(btn) {
+    const act = btn.getAttribute("data-tap");
+    const go = function(e) {
+      e.preventDefault();
+      if (act === "jump") doJump();
+      else if (act === "attack") doAttack();
+      else if (act === "interact") doInteract();
+    };
+    btn.addEventListener("mousedown", go);
+    btn.addEventListener("touchstart", go, { passive: false });
+  });
+
+  window.__TFA_GAME__ = {
+    getState: function() { return G; },
+    stages: function() { return STAGES; },
+    enterStage: enterStage,
+    doInteract: doInteract,
+    doAttack: doAttack,
+    doJump: doJump,
+    toggleGuide: toggleGuide,
+    restartGame: restartGame
   };
+
+  G = createGame();
+  updateHUD();
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
   requestAnimationFrame(loop);
-
-  const isGameKey = (k) =>
-    ["ArrowLeft", "ArrowRight", "ArrowUp", " ", "a", "d", "w", "e", "A", "D", "W", "E", "Enter"].includes(k);
-  window.addEventListener("keydown", (e) => {
-    if (!isGameKey(e.key)) return;
-    if (e.key === "Enter" && e.target && e.target.tagName === "BUTTON") return;
-    e.preventDefault();
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-    if (e.key === "ArrowUp" || e.key === " " || e.key === "w" || e.key === "W") keys.jump = true;
-    if ((e.key === "e" || e.key === "E" || e.key === "Enter") && !e.repeat) interact(game);
-  });
-  window.addEventListener("keyup", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-    if (e.key === "ArrowUp" || e.key === " " || e.key === "w" || e.key === "W") keys.jump = false;
-  });
-  window.addEventListener("blur", () => { keys.left = keys.right = keys.jump = false; });
-
-  stage.addEventListener("click", focusGame);
-  elDialog.addEventListener("click", (e) => { e.stopPropagation(); interact(game); focusGame(); });
-  document.getElementById("restart").addEventListener("click", restart);
-  hold(document.getElementById("btnLeft"), "left");
-  hold(document.getElementById("btnRight"), "right");
-  hold(document.getElementById("btnJump"), "jump");
-  document.getElementById("btnAct").addEventListener("click", () => { interact(game); focusGame(); });
-  renderUi(snapshot(game));
-  focusGame();
-}
-boot();
+})();
 </script>
 </body>
 </html>
